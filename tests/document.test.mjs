@@ -166,8 +166,8 @@ test('the client half claims document drops, so the composer never refuses them'
   for (const fragment of ['pdf', 'md', 'csv', 'json', 'ya?ml', 'html?', 'srt', 'vtt']) {
     assert.ok(entries.includes(fragment), `"${fragment}" must be a claimed document type (got: ${entries.join(' ')})`)
   }
-  assert.match(clientSource, /if \(list\.some\(isDocumentFile\)\) event\.stopPropagation\(\)/u,
-    'a document drop must stop propagation before the composer sees it')
+  assert.match(clientSource, /list\.some\(isDocumentFile\) \|\| shouldClaim\(canSeeRef\.current\)/u,
+    'a document drop — and any media drop on an unconfirmed route — must stop propagation before the composer sees it')
   assert.match(clientSource, /accept: 'image\/\*,audio\/\*,video\/\*,\.pdf/u,
     'the file picker must offer documents too, or the picker is a second dead end')
   assert.match(clientSource, /isHandledFile/u, 'media and documents must share one "handled" predicate')
@@ -177,7 +177,7 @@ test('media keeps flowing to the harness: documents are claimed, nothing else is
   // The regression this prevents already happened once: swallowing every drop stopped the composer
   // accepting attachments at all. Only a document may be claimed outright.
   assert.doesNotMatch(clientSource, /if \(list\.some\(isMediaFile\)\) event\.stopPropagation\(\)/u,
-    'media must NOT be claimed — the harness attaches a real image block itself')
+    'media must not be claimed unconditionally — a CONFIRMED vision route keeps its real image block')
 })
 
 /* ── the tool wiring: a document must be read from a real filesystem path ────────────────────── */

@@ -21,6 +21,7 @@ import { IMAGE_VALUE_SCHEMA, presentImage } from './image.js'
 import { registerAudioTool } from './audio.js'
 import { registerVideoTool } from './video.js'
 import { registerUploadRoute } from './upload-route.js'
+import { registerRouteEndpoint } from './route-endpoint.js'
 import { documentEnvelope, readDocument } from './documents.js'
 import { defaultModelDir, defaultSttPython } from './stt.js'
 import { buildEvidencePack, jobNameFor } from './evidence/index.js'
@@ -383,6 +384,7 @@ export function apply(ctx, config) {
   registerAudioTool(ctx, settings)
   registerVideoTool(ctx, settings)
   registerUploadRoute(ctx, settings)
+  registerRouteEndpoint(ctx)
   registerEvidenceTool(ctx, settings)
   registerReadImageRedirect(ctx, settings)
 }

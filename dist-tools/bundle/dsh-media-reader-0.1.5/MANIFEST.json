@@ -1,6 +1,6 @@
 {
  "name": "dsh-media-reader",
- "version": "0.1.4",
+ "version": "0.1.5",
  "summary": "Read images, audio and video from DeepSeek Harness, including on a model route that cannot accept media.",
  "install": {
   "steps": [
@@ -40,8 +40,8 @@
   "path": "MANIFEST.json",
   "note": "This file is written last, so it cannot list its own hash. The tarball's sha256 is in the .sha256 file beside it."
  },
- "file_count": 80,
- "total_bytes": 1801481,
+ "file_count": 81,
+ "total_bytes": 1807788,
  "files": [
   {
    "path": "LICENSE",
@@ -205,8 +205,8 @@
   },
   {
    "path": "plugin/lib/client.js",
-   "bytes": 13323,
-   "sha256": "aa112526ca60059d320139ac717b63be9bf2e25cb65479ae1a2dd9d85116f01b"
+   "bytes": 15796,
+   "sha256": "3cec3281d16a6f6af8544f63127cbbd6244f9ccd9fcff8e61e909fb498dfdd68"
   },
   {
    "path": "plugin/lib/describe.js",
@@ -300,8 +300,8 @@
   },
   {
    "path": "plugin/lib/index.js",
-   "bytes": 16014,
-   "sha256": "09ddfae50f4d29dda1d4fc5a989c51c7ecefba721b2357264c500f69441fa2bc"
+   "bytes": 16103,
+   "sha256": "fa45cae388460f2e3ff1f8ed64bfb7459f067fad1d0bc7403c4cd585371a5034"
   },
   {
    "path": "plugin/lib/kie/client.js",
@@ -319,9 +319,14 @@
    "sha256": "f7ba8e1d43de4ea0aff988f459504f7c1d08c4c18ac1b4b4e70059d9e752bb30"
   },
   {
+   "path": "plugin/lib/route-endpoint.js",
+   "bytes": 2199,
+   "sha256": "c296e7aa176b3369f629e7a608984f47737b5a4b17de338065ae9b8ed4d721fb"
+  },
+  {
    "path": "plugin/lib/route.js",
-   "bytes": 3494,
-   "sha256": "71e560444ef0c544c7da3872ea695886d04ed240de992555020733c3781c0490"
+   "bytes": 5040,
+   "sha256": "eed0acef0b922f7347d1c8b62d79a78dc75a0896b4cfc33b236c9e0bb958ab44"
   },
   {
    "path": "plugin/lib/stt.js",
@@ -346,7 +351,7 @@
   {
    "path": "plugin/package.json",
    "bytes": 1774,
-   "sha256": "29f5fe75a583de7a1ce0b0e64cea0c471ec8343172e6625b96b73deeb4c00e80"
+   "sha256": "06b449211dfebe1b907b20611b96be8068d3f405b6fc9e540e95488d14a2521b"
   },
   {
    "path": "plugin/probe/err-base.txt",

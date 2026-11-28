@@ -104,8 +104,8 @@ const MUTATIONS = [
     name: 'file-count-claim',
     what: 'the sales page claims a file count the manifest contradicts',
     file: 'store/index.html',
-    replace: ['<b>80 files</b>', '<b>76 files</b>'],
-    expect: /must claim 80 files/,
+    replace: ['<b>81 files</b>', '<b>76 files</b>'],
+    expect: /must claim 81 files/,
   },
   {
     name: 'whitelist-drops-robots',
@@ -305,6 +305,13 @@ const MUTATIONS = [
     file: 'lib/index.js',
     replace: ['          path: resolved.processPath,', '          path: resolved.target,'],
     expect: /object Object|reads the resolved process path/,
+  },
+  {
+    name: 'unconfirmed-route-attaches',
+    what: 'a drop on an UNCONFIRMED route is let through, so a text-only session attaches an image the adapter refuses and the message cannot be sent',
+    file: 'lib/client.js',
+    replace: ['      return canSee !== true', '      return false'],
+    expect: /shouldClaim must treat null and false alike/,
   },
   {
     name: 'paste-reads-only-files',
@@ -530,7 +537,7 @@ function suite(dir, full) {
   // of the copied set, so it can only run in the real tree (the `--full` path does not use the copy either).
   const globs = full
     ? ['tests/*.test.mjs']
-    : ['tests/storefront-*.test.mjs', 'tests/worker-*.test.mjs', 'tests/document.test.mjs', 'tests/plugin.test.mjs']
+    : ['tests/storefront-*.test.mjs', 'tests/worker-*.test.mjs', 'tests/document.test.mjs', 'tests/route-modality.test.mjs', 'tests/plugin.test.mjs']
   const result = spawnSync('node', ['--test', ...globs], { cwd: dir, encoding: 'utf8' })
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` }
 }
