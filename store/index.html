@@ -347,7 +347,7 @@
         <li>5 tools + a composer drop target</li>
         <li>Works on text-only routes</li>
         <li>Nothing installed with a package manager</li>
-        <li>18/18 live checks, 223/223 unit tests</li>
+        <li>18/18 live checks, 228/228 unit tests</li>
       </ul>
 
       <figure class="walkthrough" id="walkthrough" hidden>
@@ -548,9 +548,9 @@ Details: The background is a uniform dark blue with no visible objects or patter
     <h2 id="proof-h">What was actually verified</h2>
     <p class="lede">Every number here was measured on the artifact you download, not on a development tree.</p>
     <ul class="proof-grid">
-      <li><b>Updated</b><span>2026-11-26 — 0.1.3 adds PDF and document reading; free for every existing licence</span></li>
+      <li><b>Updated</b><span>2026-11-28 — 0.1.4 keeps a text-only route working: pasted screenshots are read, and the bundled skill stops an agent asking you to switch to a vision model; free for every existing licence</span></li>
       <li><b>18/18</b><span>live checks against a running harness, on both a vision route and a text-only route</span></li>
-      <li><b>223/223</b><span>unit tests in the shipped suite</span></li>
+      <li><b>228/228</b><span>unit tests in the shipped suite</span></li>
       <li><b>80 files</b><span>in <code>MANIFEST.json</code>, each with a sha256 you can check</span></li>
       <li><b>0</b><span>home paths or credentials inside the bundle — checked by the build</span></li>
     </ul>
@@ -565,7 +565,7 @@ Details: The background is a uniform dark blue with no visible objects or patter
         <p>The plugin crate is public. Download it, verify its hash, and run the smoke test on your own harness
           before you buy anything:</p>
         <ul class="plain">
-          <li><code>sha256sum -c dsh-media-reader-0.1.3.tar.gz.sha256</code></li>
+          <li><code>sha256sum -c dsh-media-reader-0.1.4.tar.gz.sha256</code></li>
           <li><code>./install.sh --dry-run</code> — reads out every action first</li>
           <li><code>DSH_TEST_URL=… ./smoke.sh</code> — 18 checks on your machine</li>
         </ul>
@@ -1503,10 +1503,10 @@ Details: The background is a uniform dark blue with no visible objects or patter
   var form = document.getElementById('agent-form');
   if (!form) return;
 
-  var V = 'dsh-media-reader-0.1.3';
+  var V = 'dsh-media-reader-0.1.4';
   var REPO = 'https://github.com/samorachumbi/dsh-media-reader';
   var RAW = 'https://raw.githubusercontent.com/samorachumbi/dsh-media-reader/main/dist/' + V + '.tar.gz';
-  var HASH = 'bf55546173f5bb01885832726429271526cc86cc7ab08126277231bf1449a2e9';
+  var HASH = '0a68f750f8ba89aeb27e458e0c2a7f0643953b8b11104b1d4d286288616f050b';
 
   function val(name) {
     var el = form.querySelector('[name="' + name + '"]');

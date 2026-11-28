@@ -307,6 +307,17 @@ const MUTATIONS = [
     expect: /object Object|reads the resolved process path/,
   },
   {
+    name: 'paste-reads-only-files',
+    what: 'a pasted screenshot is ignored again, so a text-only route gets an attachment placeholder and the model asks for a vision model',
+    file: 'lib/client.js',
+    replace: ["          const items = clipboard.items !== undefined && clipboard.items !== null ? [...clipboard.items] : []\n", ""],
+    expect: /clipboard\.items|must read clipboardData\.items/,
+  },
+  // The skill guard reads the PUBLISHED TARBALL, and a tarball cannot be string-mutated here, so its bite was
+  // proved by hand instead: extract 0.1.4, delete the placeholder sentence from the shipped SKILL.md, re-tar,
+  // run tests/text-only-route.test.mjs — it fails naming the missing quote. Recorded in the commit and the
+  // journal; do not add a fake mutation to this list for it.
+  {
     name: 'document-drop-not-claimed',
     what: 'a document drop is not claimed, so the composer answers "Only PNG, JPG, WebP, and GIF images are supported"',
     file: 'lib/client.js',

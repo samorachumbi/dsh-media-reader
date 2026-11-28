@@ -213,10 +213,26 @@ window.__ModuleLoader__.load({
           if (list.some(isDocumentFile)) event.stopPropagation()
           processRef.current(files)
         }
+        // A pasted screenshot usually arrives in `clipboardData.items`, NOT in `clipboardData.files` — the
+        // files list is empty for a screenshot tool, an image copied from a browser, or a clipboard manager.
+        // Reading only `.files` meant the plugin stayed silent, the image went down the harness's attachment
+        // path instead, and on a text-only route the model received
+        // "[image omitted because this model accepts text only; attachment sha256:...]" — which is the exact
+        // dead end this plugin exists to prevent.
+        const filesFromClipboard = (clipboard) => {
+          if (clipboard === null || clipboard === undefined) return []
+          const direct = clipboard.files !== undefined && clipboard.files !== null ? [...clipboard.files] : []
+          if (direct.length > 0) return direct
+          const items = clipboard.items !== undefined && clipboard.items !== null ? [...clipboard.items] : []
+          return items
+            .filter((item) => item !== null && item !== undefined && item.kind === 'file')
+            .map((item) => (typeof item.getAsFile === 'function' ? item.getAsFile() : null))
+            .filter((file) => file !== null && file !== undefined)
+        }
         const onPaste = (event) => {
-          const files = event.clipboardData?.files
-          if (files === undefined || files === null || files.length === 0) return
-          const supported = [...files].filter(isHandledFile)
+          const files = filesFromClipboard(event.clipboardData)
+          if (files.length === 0) return
+          const supported = files.filter(isHandledFile)
           if (supported.length === 0) return
           event.preventDefault()
           event.stopPropagation()

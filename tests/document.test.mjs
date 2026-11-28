@@ -237,3 +237,16 @@ test('media_document refuses a media path and names the right tool', async () =>
     (error) => /not a supported document extension/u.test(String(error?.message ?? error))
   )
 })
+
+/* ── text-only routes: the two ways the plugin used to lose the file ─────────────────────────── */
+
+test('a pasted screenshot is claimed from clipboardData.items, not just .files', () => {
+  // Chrome leaves `clipboardData.files` EMPTY for a screenshot tool, an image copied from a browser, or a
+  // clipboard manager — the file lives in `items`. Reading only `.files` meant the plugin stayed silent, the
+  // image went down the harness attachment path, and a text-only model received
+  // "[image omitted because this model accepts text only; attachment sha256:…]" and asked for a vision model.
+  assert.match(clientSource, /clipboard\.items/u, 'the paste handler must read clipboardData.items')
+  assert.match(clientSource, /typeof item\.getAsFile === 'function'/u, 'an item becomes a file only via getAsFile()')
+  assert.match(clientSource, /filesFromClipboard\(event\.clipboardData\)/u, 'both paths must go through one helper')
+  assert.match(clientSource, /kind === 'file'/u, 'only file items are media; a text item is not')
+})

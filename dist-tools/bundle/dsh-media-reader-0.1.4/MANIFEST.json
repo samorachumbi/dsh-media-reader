@@ -1,6 +1,6 @@
 {
  "name": "dsh-media-reader",
- "version": "0.1.3",
+ "version": "0.1.4",
  "summary": "Read images, audio and video from DeepSeek Harness, including on a model route that cannot accept media.",
  "install": {
   "steps": [
@@ -41,7 +41,7 @@
   "note": "This file is written last, so it cannot list its own hash. The tarball's sha256 is in the .sha256 file beside it."
  },
  "file_count": 80,
- "total_bytes": 1798186,
+ "total_bytes": 1801481,
  "files": [
   {
    "path": "LICENSE",
@@ -205,8 +205,8 @@
   },
   {
    "path": "plugin/lib/client.js",
-   "bytes": 12119,
-   "sha256": "7c20d48ab0d0de5154832217bf6238690ce46750ddb0a926c3fed8b50786da30"
+   "bytes": 13323,
+   "sha256": "aa112526ca60059d320139ac717b63be9bf2e25cb65479ae1a2dd9d85116f01b"
   },
   {
    "path": "plugin/lib/describe.js",
@@ -346,7 +346,7 @@
   {
    "path": "plugin/package.json",
    "bytes": 1774,
-   "sha256": "605bd65d6da5265729ffaac05a9acae9f9b67b2c77d81d6214c46db284eeffc6"
+   "sha256": "29f5fe75a583de7a1ce0b0e64cea0c471ec8343172e6625b96b73deeb4c00e80"
   },
   {
    "path": "plugin/probe/err-base.txt",
@@ -425,8 +425,8 @@
   },
   {
    "path": "skills/media-reading-discipline/SKILL.md",
-   "bytes": 3226,
-   "sha256": "1addaf62dc184a8c0cc9c7f80f684e97b58906cc7281be0a133d2ae695fb9439"
+   "bytes": 5317,
+   "sha256": "1594d4950dd9dbd0c77fd6084ea130d45c6ac9c625d90d169e612f5815b2a2fd"
   },
   {
    "path": "skills/product-motion-studio/SKILL.md",
