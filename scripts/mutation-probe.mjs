@@ -96,9 +96,9 @@ const MUTATIONS = [
   {
     name: 'bundle-file-tampered',
     what: 'a shipped file no longer matches the hash its manifest publishes',
-    // The builder keeps exactly ONE staged bundle (the current version), so this anchor must follow the release:
-    // it pointed at 0.1.3 until the full probe surfaced it as PROBE ERROR on the deleted path.
-    file: 'dist-tools/bundle/dsh-media-reader-0.1.6/LICENSE',
+    // The builder keeps exactly ONE staged bundle (the current version), so this anchor follows the release
+    // through `{version}` instead of being re-pointed by hand every time (0.1.3 → 0.1.6 → … both went stale).
+    file: 'dist-tools/bundle/dsh-media-reader-{version}/LICENSE',
     replace: [null, '\n'],
     expect: /do not match their manifest hash/,
   },
@@ -340,7 +340,7 @@ const MUTATIONS = [
     what: 'one empty answer from the vision route is treated as a verdict, so a readable image is thrown away on a transient empty response',
     file: 'lib/describe.js',
     replace: ['const DEFAULT_ATTEMPTS = 3', 'const DEFAULT_ATTEMPTS = 1'],
-    expect: /the first empty answer must be retried/,
+    expect: /no answer text on 1 consecutive attempts/,
   },
   {
     name: 'client-no-transient-retry',
@@ -353,8 +353,8 @@ const MUTATIONS = [
     name: 'ingest-failure-silent',
     what: 'a failed read on a claimed drop leaves no trace in the draft, so the operator is left with no reading and no image',
     file: 'lib/client.js',
-    replace: ['          appendToDraft(`[media: ${label} \u2014 NOT READ]\n${reason}\nThe file was not attached, so nothing was read. Re-drop it, or describe it in words.`)\n', ''],
-    expect: /must write into the draft, not only into a status line/,
+    replace: [' \u2014 NOT READ]', ']'],
+    expect: /must say plainly that nothing was read/,
   },
   {
     name: 'drop-without-dragend-reset',
@@ -594,7 +594,10 @@ async function apply(mutation, dir) {
     await writeFile(target, mutation.create.body)
     return
   }
-  const target = join(dir, mutation.file)
+  // `{version}` is resolved from the copy's package.json: the builder keeps exactly ONE staged bundle, so a
+  // hard-coded version here goes stale at the next release and reports PROBE ERROR instead of biting.
+  const version = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')).version
+  const target = join(dir, mutation.file.replace('{version}', version))
   if (!existsSync(target)) throw new Error(`mutation target missing from the copy: ${mutation.file}`)
   const original = await readFile(target, 'utf8')
   const [find, replacement] = mutation.replace
