@@ -96,7 +96,9 @@ const MUTATIONS = [
   {
     name: 'bundle-file-tampered',
     what: 'a shipped file no longer matches the hash its manifest publishes',
-    file: 'dist-tools/bundle/dsh-media-reader-0.1.3/LICENSE',
+    // The builder keeps exactly ONE staged bundle (the current version), so this anchor must follow the release:
+    // it pointed at 0.1.3 until the full probe surfaced it as PROBE ERROR on the deleted path.
+    file: 'dist-tools/bundle/dsh-media-reader-0.1.6/LICENSE',
     replace: [null, '\n'],
     expect: /do not match their manifest hash/,
   },
