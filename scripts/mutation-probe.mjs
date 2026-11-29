@@ -540,6 +540,13 @@ async function freshCopy() {
   if (existsSync(modules)) {
     spawnSync('ln', ['-s', modules, join(dir, 'node_modules')], { encoding: 'utf8' })
   }
+  // Same for the python venv the evidence pack spawns (446 MB — symlinked, not copied). Without it the pack tests
+  // fail in the copy with `.venv-stt/bin/python ENOENT`, which made the baseline REFUSE for a reason that had
+  // nothing to do with any mutation. The venv resolves through the symlink because its pyvenv.cfg is absolute.
+  const venv = join(REPO, '.venv-stt')
+  if (existsSync(venv)) {
+    spawnSync('ln', ['-s', venv, join(dir, '.venv-stt')], { encoding: 'utf8' })
+  }
   return dir
 }
 
