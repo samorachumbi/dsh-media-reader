@@ -145,8 +145,15 @@ window.__ModuleLoader__.load({
         draftRef.current = props.input?.draft ?? ''
       }, [props.input?.draft])
 
-      async function uploadOne(file) {
-        if (file.size > MAX_BYTES) throw new Error(`file is larger than ${Math.round(MAX_BYTES / (1024 * 1024))} MB`)
+      // The vision route drops its answer intermittently — measured 2026-11-29: the same bytes posted twice returned
+      // HTTP 200 and then HTTP 422 VISION_EMPTY. The host retries that internally; this retries the host, which is
+      // what makes the recovery work even when the running host half predates that retry (it loads at boot, the
+      // client does not). Only the transient code is retried — a hard failure is reported at once.
+      const TRANSIENT_CODES = ['VISION_EMPTY']
+      const UPLOAD_ATTEMPTS = 2
+      const UPLOAD_RETRY_DELAY_MS = 400
+
+      async function uploadOnce(file) {
         const response = await fetch('/media-reader/ingest', {
           method: 'POST',
           headers: {
@@ -158,9 +165,36 @@ window.__ModuleLoader__.load({
         })
         const payload = await response.json().catch(() => ({}))
         if (response.ok !== true || payload.ok !== true) {
-          throw new Error(formatError(payload, `host returned HTTP ${response.status}`))
+          const error = new Error(formatError(payload, `host returned HTTP ${response.status}`))
+          error.code = typeof payload.code === 'string' ? payload.code : undefined
+          throw error
         }
         return payload
+      }
+
+      async function uploadOne(file) {
+        if (file.size > MAX_BYTES) throw new Error(`file is larger than ${Math.round(MAX_BYTES / (1024 * 1024))} MB`)
+        let last = null
+        for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt += 1) {
+          try {
+            return await uploadOnce(file)
+          } catch (error) {
+            last = error
+            if (!TRANSIENT_CODES.includes(error?.code)) throw error
+            if (attempt < UPLOAD_ATTEMPTS) {
+              setStatus(`The reader returned an empty answer for ${uploadName(file)} — retrying…`)
+              await new Promise((resolve) => { setTimeout(resolve, UPLOAD_RETRY_DELAY_MS) })
+            }
+          }
+        }
+        throw last
+      }
+
+      function appendToDraft(block) {
+        const current = draftRef.current ?? ''
+        const next = current.trim().length > 0 ? `${current}\n\n${block}` : block
+        props.inputActions.setDraft(next)
+        draftRef.current = next
       }
 
       async function processFiles(files) {
@@ -176,22 +210,25 @@ window.__ModuleLoader__.load({
           return
         }
         setBusy(true)
+        let label = 'the file'
         try {
           for (const file of supported) {
-            const label = uploadName(file)
+            label = uploadName(file)
             setStatus(`Analyzing ${label}…`)
             const result = await uploadOne(file)
-            const block = `[media: ${label}]\n${String(result.text ?? '').trim()}`
-            const current = draftRef.current ?? ''
-            const next = current.trim().length > 0 ? `${current}\n\n${block}` : block
-            props.inputActions.setDraft(next)
-            draftRef.current = next
+            appendToDraft(`[media: ${label}]\n${String(result.text ?? '').trim()}`)
             setStatus(shouldClaim(canSeeRef.current)
               ? `Added ${label} to the draft — read on this route, no image attachment sent`
               : `Added ${label} to the draft`)
           }
         } catch (error) {
-          setStatus(`Failed: ${String(error?.message ?? error)}`)
+          const reason = String(error?.message ?? error)
+          // On a claimed drop the file is already gone from the composer, so a status line alone leaves the operator
+          // with nothing at all — no attachment and no reading, which is exactly what was reported on 2026-11-29.
+          // Put the failure into the draft where it is visible and actionable, in the same place the reading would
+          // have gone, and say plainly that nothing was read.
+          appendToDraft(`[media: ${label} — NOT READ]\n${reason}\nThe file was not attached, so nothing was read. Re-drop it, or describe it in words.`)
+          setStatus(`Failed: ${reason}`)
         } finally {
           setBusy(false)
         }

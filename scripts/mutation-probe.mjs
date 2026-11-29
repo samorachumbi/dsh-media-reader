@@ -336,6 +336,27 @@ const MUTATIONS = [
     expect: /must stop propagation before the composer sees it|must claim document drops/,
   },
   {
+    name: 'vision-single-attempt',
+    what: 'one empty answer from the vision route is treated as a verdict, so a readable image is thrown away on a transient empty response',
+    file: 'lib/describe.js',
+    replace: ['const DEFAULT_ATTEMPTS = 3', 'const DEFAULT_ATTEMPTS = 1'],
+    expect: /the first empty answer must be retried/,
+  },
+  {
+    name: 'client-no-transient-retry',
+    what: 'the client gives up on the first empty answer, so a transient miss loses the image even when a second request would have read it',
+    file: 'lib/client.js',
+    replace: ['const UPLOAD_ATTEMPTS = 2', 'const UPLOAD_ATTEMPTS = 1'],
+    expect: /the client must make more than one upload attempt/,
+  },
+  {
+    name: 'ingest-failure-silent',
+    what: 'a failed read on a claimed drop leaves no trace in the draft, so the operator is left with no reading and no image',
+    file: 'lib/client.js',
+    replace: ['          appendToDraft(`[media: ${label} \u2014 NOT READ]\n${reason}\nThe file was not attached, so nothing was read. Re-drop it, or describe it in words.`)\n', ''],
+    expect: /must write into the draft, not only into a status line/,
+  },
+  {
     name: 'drop-without-dragend-reset',
     what: 'a claimed drop never retires the drag, so DSH\'s overlay keeps covering the window and the composer reads as frozen',
     file: 'lib/client.js',

@@ -18,7 +18,7 @@
  *
  *   node scripts/capture.mjs --url <url> --out <dir> [--width 1440] [--height 900]
  *        [--theme light|dark] [--reduced] [--shots 0,1000,2000,4000,8000] [--full] [--scroll 0]
- *        [--selector <css>] [--prefix <name>] [--timeout 30000] [--eval <js>]
+ *        [--selector <css>] [--prefix <name>] [--timeout 30000] [--eval <js>|--eval-file <path>]
  *        [--click '<css>@<ms>']   repeatable; clicks once when the frame clock reaches <ms> (default 0)
  *        [--headful]              a real window instead of --headless=new (positioned off screen)
  *
@@ -30,6 +30,7 @@
  */
 import { spawn } from 'node:child_process'
 import { mkdtemp, mkdir, writeFile, readFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -65,7 +66,10 @@ const PREFIX = arg('prefix', 'shot')
 // --eval exists because an animation's state is not visible in a PNG: "paused" and "finished" look identical, and
 // reading computed style/DOM at a named moment is the only honest evidence for either. Evaluated once per frame,
 // after that frame's delay, so the trace lines up with the images.
-const EVAL = arg('eval')
+// `--eval-file` exists because an eval that embeds binary payloads (a base64 image to drop) blows past ARG_MAX as a
+// command-line argument — "Argument list too long" — and the failure looks like a broken page rather than a broken
+// invocation. A file has no such limit, so evidence-heavy evaluations belong in one.
+const EVAL = arg('eval') ?? (arg('eval-file') === null ? null : readFileSync(arg('eval-file'), 'utf8'))
 // Some third-party pages (payment checkouts) gate headless clients with a bot challenge, so their real content is
 // unreachable headless. A window that Chrome really renders passes, and the window is placed off screen so it does
 // not appear in front of whoever is using the machine. This is not a bypass: it is the same browser a buyer uses.
