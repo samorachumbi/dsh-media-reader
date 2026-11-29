@@ -347,7 +347,7 @@
         <li>5 tools + a composer drop target</li>
         <li>Works on text-only routes</li>
         <li>Nothing installed with a package manager</li>
-        <li>18/18 live checks, 234/234 unit tests</li>
+        <li>18/18 live checks, 239/239 unit tests</li>
       </ul>
 
       <figure class="walkthrough" id="walkthrough" hidden>
@@ -548,9 +548,9 @@ Details: The background is a uniform dark blue with no visible objects or patter
     <h2 id="proof-h">What was actually verified</h2>
     <p class="lede">Every number here was measured on the artifact you download, not on a development tree.</p>
     <ul class="proof-grid">
-      <li><b>Updated</b><span>2026-11-29 — 0.1.5 fixes sending after a drag on a text-only model: the file is read by the plugin and no image attachment is created, so the message sends; a vision route still receives the real image</span></li>
+      <li><b>Updated</b><span>2026-11-29 — 0.1.6 fixes the composer freezing after a drop: a claimed drop on a text-only route left the harness's drag overlay covering the window; the drop now also ends the drag, so the reading lands and the page stays responsive</span></li>
       <li><b>18/18</b><span>live checks against a running harness, on both a vision route and a text-only route</span></li>
-      <li><b>234/234</b><span>unit tests in the shipped suite</span></li>
+      <li><b>239/239</b><span>unit tests in the shipped suite</span></li>
       <li><b>81 files</b><span>in <code>MANIFEST.json</code>, each with a sha256 you can check</span></li>
       <li><b>0</b><span>home paths or credentials inside the bundle — checked by the build</span></li>
     </ul>
@@ -565,7 +565,7 @@ Details: The background is a uniform dark blue with no visible objects or patter
         <p>The plugin crate is public. Download it, verify its hash, and run the smoke test on your own harness
           before you buy anything:</p>
         <ul class="plain">
-          <li><code>sha256sum -c dsh-media-reader-0.1.5.tar.gz.sha256</code></li>
+          <li><code>sha256sum -c dsh-media-reader-0.1.6.tar.gz.sha256</code></li>
           <li><code>./install.sh --dry-run</code> — reads out every action first</li>
           <li><code>DSH_TEST_URL=… ./smoke.sh</code> — 18 checks on your machine</li>
         </ul>
@@ -1503,10 +1503,10 @@ Details: The background is a uniform dark blue with no visible objects or patter
   var form = document.getElementById('agent-form');
   if (!form) return;
 
-  var V = 'dsh-media-reader-0.1.5';
+  var V = 'dsh-media-reader-0.1.6';
   var REPO = 'https://github.com/samorachumbi/dsh-media-reader';
   var RAW = 'https://raw.githubusercontent.com/samorachumbi/dsh-media-reader/main/dist/' + V + '.tar.gz';
-  var HASH = '00736c67a7ae46a8d46a75bac5cd6cb0fd12fb195befe4723df4188542230d30';
+  var HASH = 'b3541f6bb4db31f748aec0933ee45fa15c38ca7eca68ee6e4c88ddb486a9f902';
 
   function val(name) {
     var el = form.querySelector('[name="' + name + '"]');

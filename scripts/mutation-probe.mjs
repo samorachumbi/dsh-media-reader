@@ -328,8 +328,24 @@ const MUTATIONS = [
     name: 'document-drop-not-claimed',
     what: 'a document drop is not claimed, so the composer answers "Only PNG, JPG, WebP, and GIF images are supported"',
     file: 'lib/client.js',
-    replace: ["          if (list.some(isDocumentFile)) event.stopPropagation()", "          if (false) event.stopPropagation()"],
+    // The anchor moved in 0.1.5, when documents stopped being the only reason to claim. A stale anchor makes the
+    // probe report PROBE ERROR rather than a false pass — which is exactly how this one was found.
+    replace: ['          if (list.some(isDocumentFile) || shouldClaim(canSeeRef.current)) {', '          if (false) {'],
     expect: /must stop propagation before the composer sees it|must claim document drops/,
+  },
+  {
+    name: 'drop-without-dragend-reset',
+    what: 'a claimed drop never retires the drag, so DSH\'s overlay keeps covering the window and the composer reads as frozen',
+    file: 'lib/client.js',
+    replace: ["window.dispatchEvent(new Event('dragend'))", 'void 0'],
+    expect: /a claimed drop must still tell the harness the drag ended/,
+  },
+  {
+    name: 'drop-claim-without-stop',
+    what: 'a claimed drop is not stopped, so a text-only route attaches a file the adapter refuses and the message cannot be sent',
+    file: 'lib/client.js',
+    replace: ['            event.stopPropagation()\n            // A claimed drop', '            // A claimed drop'],
+    expect: /the claim branch must stop the event reaching the harness drop handler/,
   },
   // ---- the contact form (2026-11-25) ----
   // An endpoint that mails a human on behalf of any caller: an open relay, a bot loop, a silently dropped
