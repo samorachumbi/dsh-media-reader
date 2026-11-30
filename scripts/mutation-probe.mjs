@@ -359,7 +359,7 @@ const MUTATIONS = [
     what: 'a reasoning-only route throws instead of returning the labelled answer, so every read fails again on the current provider behaviour',
     file: 'lib/describe.js',
     replace: ['  if (lastReasoning !== null && lastReasoning.length >= MIN_REASONING_CHARS) {', '  if (false && lastReasoning !== null && lastReasoning.length >= MIN_REASONING_CHARS) {'],
-    expect: /the output must be labelled/,
+    expect: /no answer text on 3 consecutive attempts|VISION_EMPTY/,
   },
   {
     name: 'budget-escalation-removed',
