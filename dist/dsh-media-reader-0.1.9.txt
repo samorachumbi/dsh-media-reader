@@ -185,7 +185,7 @@ remains unverified. Model ids and prices in `docs/` are dated observations, not 
   "note": "This file is written last, so it cannot list its own hash. The tarball's sha256 is in the .sha256 file beside it."
  },
  "file_count": 81,
- "total_bytes": 1812905,
+ "total_bytes": 1813156,
  "files": [
   {
    "path": "LICENSE",
@@ -479,8 +479,8 @@ remains unverified. Model ids and prices in `docs/` are dated observations, not 
   },
   {
    "path": "plugin/lib/upload-route.js",
-   "bytes": 4532,
-   "sha256": "0c4bee81f8f58f3af8e16aed9f84b4037cac70a620db884905463091701335de"
+   "bytes": 4783,
+   "sha256": "c252b587fef5d936480838aa2867299fc468cabda9045cc66a72ada0c4e99b78"
   },
   {
    "path": "plugin/lib/upload.js",

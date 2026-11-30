@@ -343,6 +343,13 @@ const MUTATIONS = [
     expect: /no answer text on 1 consecutive attempts/,
   },
   {
+    name: 'over-limit-413-without-code',
+    what: 'the host refuses an over-limit upload without its code, so the client gives re-drop advice that fails identically',
+    file: 'lib/upload-route.js',
+    replace: ["{ ok: false, code: 'UPLOAD_TOO_LARGE', error: `upload exceeds", '{ ok: false, error: `upload exceeds'],
+    expect: /the content-length precheck must carry UPLOAD_TOO_LARGE/,
+  },
+  {
     name: 'upload-cap-drift',
     what: 'one copy of the 512 MB cap falls back to 128 MB, so the client rejects files the host would take — or worse, the reverse',
     file: 'lib/upload-route.js',

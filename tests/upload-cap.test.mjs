@@ -50,3 +50,12 @@ test('the host rejects a declared length above its own cap before buffering it',
     'the host must check content-length against its cap, so an over-limit upload is refused without being buffered'
   )
 })
+
+test('the over-limit 413 carries the code the client switches on', async () => {
+  const precheck = route.slice(route.indexOf('const declaredLength'), route.indexOf("const name = safeName"))
+  assert.match(
+    precheck,
+    /code: 'UPLOAD_TOO_LARGE'/u,
+    'the content-length precheck must carry UPLOAD_TOO_LARGE like the mid-stream overflow, or the client shows generic re-drop advice for a file that will fail identically'
+  )
+})
