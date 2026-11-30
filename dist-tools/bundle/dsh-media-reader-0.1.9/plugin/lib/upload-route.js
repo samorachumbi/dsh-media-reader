@@ -15,7 +15,7 @@ import { ingestUpload } from './upload.js'
 
 const ROUTE = '/media-reader/ingest'
 const LOOPBACK = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/u
-const DEFAULT_MAX_BYTES = 128 * 1024 * 1024
+const DEFAULT_MAX_BYTES = 512 * 1024 * 1024
 
 function json(res, status, payload) {
   res.writeHead(status, {

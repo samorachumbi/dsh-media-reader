@@ -144,7 +144,7 @@ ffmpeg/ffprobe must be on `PATH` (6.0+ for `scdet`).
 | `maxFrames` | `4` | video frame cap (hard max 6 on this machine) |
 | `maxFrameSide` / `maxFramePixels` | `800` / `640000` | keeps frames inside the request image budget |
 | `sceneThreshold` | `10` | ffmpeg `scdet` threshold |
-| `maxUploadBytes` | `134217728` (128 MB) | drag-and-drop raw upload cap |
+| `maxUploadBytes` | `536870912` (512 MB) | drag-and-drop raw upload cap |
 | `uploadTimeoutMs` | `600000` | per-upload processing budget |
 
 ## Measured on this machine (2026-10-30)

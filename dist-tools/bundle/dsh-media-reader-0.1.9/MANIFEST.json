@@ -1,6 +1,6 @@
 {
  "name": "dsh-media-reader",
- "version": "0.1.8",
+ "version": "0.1.9",
  "summary": "Read images, audio and video from DeepSeek Harness, including on a model route that cannot accept media.",
  "install": {
   "steps": [
@@ -91,7 +91,7 @@
   {
    "path": "docs/README.md",
    "bytes": 20193,
-   "sha256": "0277b6eb1673fcdaabb020592adf78afdb40530192560c410b5aff777ee046e9"
+   "sha256": "7979bcbb64329322496f7d150634f79b8f0d3d723c83929bd4d39974d491a74f"
   },
   {
    "path": "docs/REPLICATION-RESEARCH.md",
@@ -166,7 +166,7 @@
   {
    "path": "plugin/README.md",
    "bytes": 20193,
-   "sha256": "0277b6eb1673fcdaabb020592adf78afdb40530192560c410b5aff777ee046e9"
+   "sha256": "7979bcbb64329322496f7d150634f79b8f0d3d723c83929bd4d39974d491a74f"
   },
   {
    "path": "plugin/cordis.patch.yml",
@@ -206,7 +206,7 @@
   {
    "path": "plugin/lib/client.js",
    "bytes": 18990,
-   "sha256": "310fe586803744a56b80d4767cc9d93d96219998e72a18ff70a8c27c676ff812"
+   "sha256": "539cfcb3adc23c92dcfc12b32eb19768607b8f870e9905b873f878cc71b20914"
   },
   {
    "path": "plugin/lib/describe.js",
@@ -301,7 +301,7 @@
   {
    "path": "plugin/lib/index.js",
    "bytes": 16103,
-   "sha256": "fa45cae388460f2e3ff1f8ed64bfb7459f067fad1d0bc7403c4cd585371a5034"
+   "sha256": "a4411904e0b157016eb45a1feb36cd7527fbcb59c61960df06d3e93ee2f7bdc9"
   },
   {
    "path": "plugin/lib/kie/client.js",
@@ -336,7 +336,7 @@
   {
    "path": "plugin/lib/upload-route.js",
    "bytes": 4532,
-   "sha256": "40ba74d9b5c61198b64983f05e2141907daaa16a02e8b1996b1971050f279149"
+   "sha256": "0c4bee81f8f58f3af8e16aed9f84b4037cac70a620db884905463091701335de"
   },
   {
    "path": "plugin/lib/upload.js",
@@ -351,7 +351,7 @@
   {
    "path": "plugin/package.json",
    "bytes": 1774,
-   "sha256": "af8940384a07daadf8e51dd6f96cf3b6abccb05a82078c341c9e9ad712b263f1"
+   "sha256": "35a17354dc61d994f3bff9072599f6b0a1e2cda11dceb484070ad96322b74aff"
   },
   {
    "path": "plugin/probe/err-base.txt",

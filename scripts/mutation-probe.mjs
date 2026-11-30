@@ -343,6 +343,13 @@ const MUTATIONS = [
     expect: /no answer text on 1 consecutive attempts/,
   },
   {
+    name: 'upload-cap-drift',
+    what: 'one copy of the 512 MB cap falls back to 128 MB, so the client rejects files the host would take — or worse, the reverse',
+    file: 'lib/upload-route.js',
+    replace: ['const DEFAULT_MAX_BYTES = 512 * 1024 * 1024', 'const DEFAULT_MAX_BYTES = 128 * 1024 * 1024'],
+    expect: /the client cap \(512 MB\) and the host default \(128 MB\) must agree/,
+  },
+  {
     name: 'over-limit-advice-reverts',
     what: 'an over-limit file is again told to re-drop itself, advice that fails identically every time',
     file: 'lib/client.js',
