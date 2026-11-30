@@ -173,7 +173,13 @@ window.__ModuleLoader__.load({
       }
 
       async function uploadOne(file) {
-        if (file.size > MAX_BYTES) throw new Error(`file is larger than ${Math.round(MAX_BYTES / (1024 * 1024))} MB`)
+        if (file.size > MAX_BYTES) {
+          // Carry the same code the host uses, so the guidance below can name the limit instead of telling the
+          // operator to re-drop a file that will fail identically — advice the code cannot keep.
+          const over = new Error(`file is larger than ${Math.round(MAX_BYTES / (1024 * 1024))} MB`)
+          over.code = 'UPLOAD_TOO_LARGE'
+          throw over
+        }
         let last = null
         for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt += 1) {
           try {
@@ -227,7 +233,11 @@ window.__ModuleLoader__.load({
           // with nothing at all — no attachment and no reading, which is exactly what was reported on 2026-11-29.
           // Put the failure into the draft where it is visible and actionable, in the same place the reading would
           // have gone, and say plainly that nothing was read.
-          appendToDraft(`[media: ${label} — NOT READ]\n${reason}\nThe file was not attached, so nothing was read. Re-drop it, or describe it in words.`)
+          const overLimit = error?.code === 'UPLOAD_TOO_LARGE'
+          const guidance = overLimit
+            ? `The per-file limit is ${Math.round(MAX_BYTES / (1024 * 1024))} MB — drop a smaller file, or trim the video first.`
+            : 'The file was not attached, so nothing was read. Re-drop it, or describe it in words.'
+          appendToDraft(`[media: ${label} — NOT READ]\n${reason}\n${guidance}`)
           setStatus(`Failed: ${reason}`)
         } finally {
           setBusy(false)

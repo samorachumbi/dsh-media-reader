@@ -1,6 +1,6 @@
 {
  "name": "dsh-media-reader",
- "version": "0.1.7",
+ "version": "0.1.8",
  "summary": "Read images, audio and video from DeepSeek Harness, including on a model route that cannot accept media.",
  "install": {
   "steps": [
@@ -41,7 +41,7 @@
   "note": "This file is written last, so it cannot list its own hash. The tarball's sha256 is in the .sha256 file beside it."
  },
  "file_count": 81,
- "total_bytes": 1812342,
+ "total_bytes": 1812905,
  "files": [
   {
    "path": "LICENSE",
@@ -205,8 +205,8 @@
   },
   {
    "path": "plugin/lib/client.js",
-   "bytes": 18427,
-   "sha256": "c62273937b37d746da84582c14edf5f99e2c8af8376436632a50819dc08a78be"
+   "bytes": 18990,
+   "sha256": "310fe586803744a56b80d4767cc9d93d96219998e72a18ff70a8c27c676ff812"
   },
   {
    "path": "plugin/lib/describe.js",
@@ -351,7 +351,7 @@
   {
    "path": "plugin/package.json",
    "bytes": 1774,
-   "sha256": "0c1541b89d9ef580b9e6d2ef537bcf0c242818c715465fd26dbf136942c5a7ec"
+   "sha256": "af8940384a07daadf8e51dd6f96cf3b6abccb05a82078c341c9e9ad712b263f1"
   },
   {
    "path": "plugin/probe/err-base.txt",

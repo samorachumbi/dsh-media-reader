@@ -149,3 +149,24 @@ test('the client retries the transient code itself, so a stale host half still r
     'the thrown error must carry the host code, or nothing can decide what is transient'
   )
 })
+
+test('over-limit guidance names the limit instead of advising a re-drop that fails identically', async () => {
+  const client = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  const uploadOne = client.slice(client.indexOf('async function uploadOne'), client.indexOf('function appendToDraft'))
+  assert.match(
+    uploadOne,
+    /over\.code = 'UPLOAD_TOO_LARGE'/u,
+    'the over-limit error must carry the host code, or the guidance cannot know which advice is true'
+  )
+  const catchBlock = client.slice(client.indexOf('} catch (error) {', client.indexOf('async function processFiles')))
+  assert.match(catchBlock, /overLimit = error\?\.code === 'UPLOAD_TOO_LARGE'/u, 'the guidance must switch on the code')
+  assert.match(
+    catchBlock,
+    /The per-file limit is/u,
+    'an over-limit file must be told the limit — "re-drop it" promises an action that fails identically'
+  )
+  assert.ok(
+    catchBlock.indexOf('Re-drop it') > catchBlock.indexOf('overLimit'),
+    'the generic re-drop advice may only appear as the alternative branch, never for the over-limit case'
+  )
+})

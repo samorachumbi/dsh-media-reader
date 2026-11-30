@@ -343,6 +343,13 @@ const MUTATIONS = [
     expect: /no answer text on 1 consecutive attempts/,
   },
   {
+    name: 'over-limit-advice-reverts',
+    what: 'an over-limit file is again told to re-drop itself, advice that fails identically every time',
+    file: 'lib/client.js',
+    replace: ["over.code = 'UPLOAD_TOO_LARGE'", 'over.code = undefined'],
+    expect: /the over-limit error must carry the host code/,
+  },
+  {
     name: 'client-no-transient-retry',
     what: 'the client gives up on the first empty answer, so a transient miss loses the image even when a second request would have read it',
     file: 'lib/client.js',
