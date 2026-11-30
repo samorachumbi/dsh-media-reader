@@ -41,7 +41,7 @@ test('the client claims unless the route is CONFIRMED capable', () => {
     'shouldClaim must treat null and false alike: only a confirmed true may let the harness attach the file')
   assert.match(
     client,
-    /if \(claimsDrop\(list\)\) \{[\s\S]*?event\.stopPropagation\(\)/u,
+    /if \(claimsDrop\(canSeeRef\.current, list\)\) \{[\s\S]*?event\.stopPropagation\(\)/u,
     'the drop handler must consult the universal claim rule — which itself consults the route — before deciding'
   )
 })

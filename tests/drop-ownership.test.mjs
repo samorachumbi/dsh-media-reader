@@ -33,7 +33,7 @@ function between(source, from, to) {
 }
 
 const onDrop = between(client, 'const onDrop = (event) =>', 'const filesFromClipboard')
-const claimBranch = onDrop.slice(onDrop.indexOf('if (claimsDrop(list)) {'))
+const claimBranch = onDrop.slice(onDrop.indexOf('if (claimsDrop(canSeeRef.current, list)) {'))
 
 test('a claimed drop tells the harness the drag ended', () => {
   assert.match(
@@ -59,13 +59,13 @@ test('the reset follows the claim it repairs, inside the same branch', () => {
 test('an unclaimed (confirmed vision) drop is left entirely to the harness', () => {
   // Nothing may stop, and nothing may fake a drag end, outside the claim branch: on a route that can see images the
   // harness raises and clears its own overlay and attaches the real file.
-  const outside = onDrop.slice(0, onDrop.indexOf('if (claimsDrop(list)) {')) +
+  const outside = onDrop.slice(0, onDrop.indexOf('if (claimsDrop(canSeeRef.current, list)) {')) +
     onDrop.slice(onDrop.indexOf('const filesFromClipboard'))
   assert.doesNotMatch(outside, /stopPropagation/u, 'the drop must only be stopped inside the claim branch')
   assert.doesNotMatch(outside, /dragend/u, 'only a claimed drop may retire the drag; otherwise the harness owns it')
   assert.match(
     client,
-    /function claimsDrop\(list\) \{[\s\S]*?list\.every\(\(file\) => ATTACHABLE_IMAGE\.test\(String\(file\.name \?\? ''\)\)\)/u,
+    /function claimsDrop\(canSee, list\) \{[\s\S]*?canSee === true &&[\s\S]*?list\.every\(\(file\) => ATTACHABLE_IMAGE\.test\(String\(file\.name \?\? ''\)\)\)/u,
     'the claim decision must be universal: every drop is claimed unless the route is confirmed vision AND every file is one of the four attachable image types'
   )
 })

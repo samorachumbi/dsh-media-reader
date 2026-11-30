@@ -153,7 +153,7 @@ test('a binary blob refuses honestly instead of pretending to be text', async ()
 test('the client has no readable-type allowlist left', async () => {
   const client = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
   assert.doesNotMatch(client, /isHandledFile/u, 'the extension allowlist that decided which drops are readable must be gone')
-  assert.match(client, /function claimsDrop\(list\)/u, 'the universal claim rule must exist')
+  assert.match(client, /function claimsDrop\(canSee, list\)/u, 'the universal claim rule must exist')
   assert.match(client, /ATTACHABLE_IMAGE = \/\\.\(png\|jpe\?g\|webp\|gif\)\$/iu, 'only the four composer-attachable image types may be handed to the harness')
   assert.match(client, /'📎 Drop file'/u, 'the chip must say file, not media — the plugin reads any file now')
 })
@@ -183,4 +183,14 @@ test('ingestUpload routes an unclassified file to the universal reader', async (
   const result = await ingestUpload(ingestCtx, { artifactsDir: dir }, { path: java, name: 'Hello.java' })
   assert.equal(result.kind, 'document')
   assert.match(result.text, /public class Hello/u)
+})
+
+test('the upload route has no filename allowlist left — an unknown name must reach the reader', async () => {
+  const routeSource = await readFile(new URL('../lib/upload-route.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(
+    routeSource,
+    /isSupportedMediaPath\(name\) && !isSupportedDocumentPath\(name\)/u,
+    'the filename gate is the allowlist again: an unknown extension must route by content, not be refused by name'
+  )
+  assert.match(routeSource, /NO extension gate here/u, 'the removal must be documented in the code, not silent')
 })

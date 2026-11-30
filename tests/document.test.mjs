@@ -168,7 +168,7 @@ test('the client claims every drop the composer itself cannot honour', () => {
   const altStart = attachLine.indexOf('(png')
   assert.equal(attachLine.charCodeAt(altStart - 1), 46, 'the char before the alternation must be a dot')
   assert.equal(attachLine.charCodeAt(altStart - 2), 92, 'the char before the dot must be ONE backslash — a doubled one changes the regex meaning')
-  assert.match(clientSource, /function claimsDrop\(list\)/u, 'the universal claim rule must exist')
+  assert.match(clientSource, /function claimsDrop\(canSee, list\)/u, 'the universal claim rule must exist')
   assert.match(clientSource, /accept: '\*\/\*'/u, 'the file picker must offer any file — a picker that re-imposes a list is the second dead end the drop was')
   assert.doesNotMatch(clientSource, /isHandledFile/u, 'the readable-type allowlist is gone; content decides, not extension')
 })
@@ -178,7 +178,7 @@ test('media keeps flowing to the harness only when the route can see it natively
   // attachments at all. The ONLY unclaimed case is a confirmed vision route with pure attachable-image drops.
   assert.match(
     clientSource,
-    /const native = canSeeRef\.current === true &&[\s\S]*?return !native/u,
+    /const native = canSee === true &&[\s\S]*?return !native/u,
     'claimsDrop must hand a drop to the harness only when the route is confirmed vision AND every file is attachable'
   )
 })

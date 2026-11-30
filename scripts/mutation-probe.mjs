@@ -341,6 +341,13 @@ const MUTATIONS = [
     expect: /the zip dispatch must look inside/,
   },
   {
+    name: 'filename-gate-reintroduced',
+    what: 'the upload route refuses an unknown filename again, so the next new file type is refused before the reader ever sees it',
+    file: 'lib/upload-route.js',
+    replace: ['  // NO extension gate here: the reader routes by content', '  if (!isSupportedMediaPath(name) && !isSupportedDocumentPath(name)) throw new MediaError(\'UNSUPPORTED_MEDIA\', \'"\"\' + name + \'" is not a supported media or document filename\')\n  // NO extension gate here: the reader routes by content'],
+    expect: /the filename gate is the allowlist again/,
+  },
+  {
     name: 'ingest-universal-fallback-removed',
     what: 'a file the media probe cannot classify throws instead of falling through to the universal reader, so unknown extensions are unreadable again',
     file: 'lib/upload.js',

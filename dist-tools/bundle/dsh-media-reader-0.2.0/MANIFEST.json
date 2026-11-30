@@ -41,7 +41,7 @@
   "note": "This file is written last, so it cannot list its own hash. The tarball's sha256 is in the .sha256 file beside it."
  },
  "file_count": 81,
- "total_bytes": 1822899,
+ "total_bytes": 1823221,
  "files": [
   {
    "path": "LICENSE",
@@ -205,8 +205,8 @@
   },
   {
    "path": "plugin/lib/client.js",
-   "bytes": 19082,
-   "sha256": "1e4d45e10b263a4f4864c9ea2d4ca427a91770e6af0b4395392a242eadcbf4cf"
+   "bytes": 19433,
+   "sha256": "64fe6c5800de1c5cbc99663561db8ccf49e2eaeb590f892638e3d7855373520c"
   },
   {
    "path": "plugin/lib/describe.js",
@@ -335,8 +335,8 @@
   },
   {
    "path": "plugin/lib/upload-route.js",
-   "bytes": 4783,
-   "sha256": "c252b587fef5d936480838aa2867299fc468cabda9045cc66a72ada0c4e99b78"
+   "bytes": 4754,
+   "sha256": "8f8c3aacb1d90a9dc7fda4d84ce3a1ddef3f7afefc93682089d3ab1d765abc70"
   },
   {
    "path": "plugin/lib/upload.js",
