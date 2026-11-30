@@ -154,30 +154,33 @@ test.after(async () => { await rm(dir, { recursive: true, force: true }) })
 
 const clientSource = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
 
-test('the client half claims document drops, so the composer never refuses them', () => {
-  // The harness accepts four image types and answers everything else with "Only PNG, JPG, WebP, and GIF
-  // images are supported". A document therefore has to be taken out of its hands rather than argued with.
-  assert.match(clientSource, /DOCUMENT_EXTENSION\s*=/u, 'the client must know the document extensions')
-  // Read the alternation out of the constant rather than pattern-matching the raw source: the entries are
-  // regex fragments (`ya?ml`, `html?`), so a literal-string match would be wrong in both directions.
-  const line = clientSource.split('\n').find((candidate) => candidate.includes('DOCUMENT_EXTENSION ='))
-  assert.ok(line !== undefined, 'DOCUMENT_EXTENSION must be declared')
-  const entries = line.slice(line.indexOf('(') + 1, line.indexOf(')$')).split('|')
-  for (const fragment of ['pdf', 'md', 'csv', 'json', 'ya?ml', 'html?', 'srt', 'vtt']) {
-    assert.ok(entries.includes(fragment), `"${fragment}" must be a claimed document type (got: ${entries.join(' ')})`)
-  }
-  assert.match(clientSource, /list\.some\(isDocumentFile\) \|\| shouldClaim\(canSeeRef\.current\)/u,
-    'a document drop — and any media drop on an unconfirmed route — must stop propagation before the composer sees it')
-  assert.match(clientSource, /accept: 'image\/\*,audio\/\*,video\/\*,\.pdf/u,
-    'the file picker must offer documents too, or the picker is a second dead end')
-  assert.match(clientSource, /isHandledFile/u, 'media and documents must share one "handled" predicate')
+test('the client claims every drop the composer itself cannot honour', () => {
+  // The harness accepts four image types and answers everything else with "file type is not supported". An
+  // extension list was the old answer and it aged badly — the operator's xlsx/odt/docx were refused day one. The
+  // contract now: claim EVERY drop except pure attachable-image drops on a confirmed vision route, and offer every
+  // file in the picker. No list of readable types exists to rot.
+  // Plain string checks, deliberately: this assertion burned a whole debugging session fighting regex-vs-source
+  // backslash escaping, so the alternation is verified as a literal substring and its neighbours as char codes.
+  const attachLine = clientSource.split('\n').find((l) => l.trimStart().startsWith('const ATTACHABLE_IMAGE = '))
+  assert.ok(attachLine !== undefined, 'ATTACHABLE_IMAGE must be declared')
+  assert.ok(attachLine.includes('(png|jpe?g|webp|gif)$/iu'),
+    'the alternation must be exactly the four composer-attachable types, then the end anchor')
+  const altStart = attachLine.indexOf('(png')
+  assert.equal(attachLine.charCodeAt(altStart - 1), 46, 'the char before the alternation must be a dot')
+  assert.equal(attachLine.charCodeAt(altStart - 2), 92, 'the char before the dot must be ONE backslash — a doubled one changes the regex meaning')
+  assert.match(clientSource, /function claimsDrop\(list\)/u, 'the universal claim rule must exist')
+  assert.match(clientSource, /accept: '\*\/\*'/u, 'the file picker must offer any file — a picker that re-imposes a list is the second dead end the drop was')
+  assert.doesNotMatch(clientSource, /isHandledFile/u, 'the readable-type allowlist is gone; content decides, not extension')
 })
 
-test('media keeps flowing to the harness: documents are claimed, nothing else is swallowed', () => {
-  // The regression this prevents already happened once: swallowing every drop stopped the composer
-  // accepting attachments at all. Only a document may be claimed outright.
-  assert.doesNotMatch(clientSource, /if \(list\.some\(isMediaFile\)\) event\.stopPropagation\(\)/u,
-    'media must not be claimed unconditionally — a CONFIRMED vision route keeps its real image block')
+test('media keeps flowing to the harness only when the route can see it natively', () => {
+  // The regression this prevents already happened once: swallowing every drop stopped the composer accepting
+  // attachments at all. The ONLY unclaimed case is a confirmed vision route with pure attachable-image drops.
+  assert.match(
+    clientSource,
+    /const native = canSeeRef\.current === true &&[\s\S]*?return !native/u,
+    'claimsDrop must hand a drop to the harness only when the route is confirmed vision AND every file is attachable'
+  )
 })
 
 /* ── the tool wiring: a document must be read from a real filesystem path ────────────────────── */
@@ -234,7 +237,7 @@ test('media_document refuses a media path and names the right tool', async () =>
   const tool = register.get('media_document')
   await assert.rejects(
     tool.execute({ path: 'photo.png' }, { signal: undefined, agent: { session: { header: { cwd: dir } } } }),
-    (error) => /not a supported document extension/u.test(String(error?.message ?? error))
+    (error) => /is a media path/u.test(String(error?.message ?? error))
   )
 })
 

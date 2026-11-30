@@ -1,6 +1,6 @@
 {
  "name": "dsh-media-reader",
- "version": "0.1.9",
+ "version": "0.2.0",
  "summary": "Read images, audio and video from DeepSeek Harness, including on a model route that cannot accept media.",
  "install": {
   "steps": [
@@ -41,7 +41,7 @@
   "note": "This file is written last, so it cannot list its own hash. The tarball's sha256 is in the .sha256 file beside it."
  },
  "file_count": 81,
- "total_bytes": 1813156,
+ "total_bytes": 1822899,
  "files": [
   {
    "path": "LICENSE",
@@ -205,8 +205,8 @@
   },
   {
    "path": "plugin/lib/client.js",
-   "bytes": 18990,
-   "sha256": "539cfcb3adc23c92dcfc12b32eb19768607b8f870e9905b873f878cc71b20914"
+   "bytes": 19082,
+   "sha256": "1e4d45e10b263a4f4864c9ea2d4ca427a91770e6af0b4395392a242eadcbf4cf"
   },
   {
    "path": "plugin/lib/describe.js",
@@ -215,8 +215,8 @@
   },
   {
    "path": "plugin/lib/documents.js",
-   "bytes": 11031,
-   "sha256": "fdf5af40d7e9252dc92450cfca6d44744355b5cac453a0e8448d44a2fc10c783"
+   "bytes": 18966,
+   "sha256": "b52dc3fcd033c8cbdb1f8737705a7b0ca2681eccb8cfe7fac5a39e64809006b8"
   },
   {
    "path": "plugin/lib/errors.js",
@@ -300,8 +300,8 @@
   },
   {
    "path": "plugin/lib/index.js",
-   "bytes": 16103,
-   "sha256": "a4411904e0b157016eb45a1feb36cd7527fbcb59c61960df06d3e93ee2f7bdc9"
+   "bytes": 16504,
+   "sha256": "a702ec0ab75640e2c7c6db0cec755abae569e89ef9772774003ed3f225fc511d"
   },
   {
    "path": "plugin/lib/kie/client.js",
@@ -340,8 +340,8 @@
   },
   {
    "path": "plugin/lib/upload.js",
-   "bytes": 3135,
-   "sha256": "3d40d42be54d60f5a5d3866ff77ba5b471f21163e4f14bd2a0b59da875d8782b"
+   "bytes": 4395,
+   "sha256": "57e18d49a18ac628ed006c055eb5c3344129e59b12e8b1996ecdf97041cb3bed"
   },
   {
    "path": "plugin/lib/video.js",
@@ -350,8 +350,8 @@
   },
   {
    "path": "plugin/package.json",
-   "bytes": 1774,
-   "sha256": "35a17354dc61d994f3bff9072599f6b0a1e2cda11dceb484070ad96322b74aff"
+   "bytes": 1829,
+   "sha256": "e147b8aec5938aebf751a45b79b707ceff594753118f3683d32f5c637d5954ef"
   },
   {
    "path": "plugin/probe/err-base.txt",

@@ -327,13 +327,25 @@ const MUTATIONS = [
   // run tests/text-only-route.test.mjs — it fails naming the missing quote. Recorded in the commit and the
   // journal; do not add a fake mutation to this list for it.
   {
-    name: 'document-drop-not-claimed',
-    what: 'a document drop is not claimed, so the composer answers "Only PNG, JPG, WebP, and GIF images are supported"',
+    name: 'universal-claim-reverted',
+    what: 'the universal claim reverts to letting every drop reach the composer, so an xlsx/odt/java drop gets "file type is not supported" again',
     file: 'lib/client.js',
-    // The anchor moved in 0.1.5, when documents stopped being the only reason to claim. A stale anchor makes the
-    // probe report PROBE ERROR rather than a false pass — which is exactly how this one was found.
-    replace: ['          if (list.some(isDocumentFile) || shouldClaim(canSeeRef.current)) {', '          if (false) {'],
-    expect: /must stop propagation before the composer sees it|must claim document drops/,
+    replace: ['      return !native', '      return false'],
+    expect: /claimsDrop must hand a drop to the harness only when the route is confirmed vision AND every file is attachable/,
+  },
+  {
+    name: 'zip-detection-by-extension',
+    what: 'office detection falls back to the extension, so a renamed or future zip document is refused as binary again',
+    file: 'lib/documents.js',
+    replace: ['  if (isZipBuffer(buffer)) {', '  if (false && isZipBuffer(buffer)) {'],
+    expect: /the zip dispatch must look inside/,
+  },
+  {
+    name: 'ingest-universal-fallback-removed',
+    what: 'a file the media probe cannot classify throws instead of falling through to the universal reader, so unknown extensions are unreadable again',
+    file: 'lib/upload.js',
+    replace: ['    probe = undefined', '    throw error'],
+    expect: /routes an unclassified file to the universal reader/,
   },
   {
     name: 'vision-single-attempt',

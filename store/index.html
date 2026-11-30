@@ -340,14 +340,15 @@
     <div>
       <p class="eyebrow">Plugin for the DeepSeek Harness</p>
       <h1 id="hero-h">Your agent can’t see the file you hand it. This fixes that in ten minutes.</h1>
-      <p class="lede"><strong>dsh-media-reader</strong> gives a DeepSeek Harness agent five tools to read local
-        images, audio and video — including on a model route that cannot accept media at all, where a picture
-        is otherwise a dead end.</p>
+      <p class="lede"><strong>dsh-media-reader</strong> gives a DeepSeek Harness agent six tools to read local
+        images, audio, video — and <strong>any file</strong>: PDFs, office documents (xlsx, odt, docx, pptx), code,
+        CSV, Markdown — including on a model route that cannot accept media at all, where a picture is otherwise a
+        dead end. The drop target reads whatever you drop, by content, with no list of file types to maintain.</p>
       <ul class="hero-facts">
-        <li>5 tools + a composer drop target</li>
+        <li>6 tools + a drop target that reads any file</li>
         <li>Works on text-only routes</li>
         <li>Nothing installed with a package manager</li>
-        <li>18/18 live checks, 251/251 unit tests</li>
+        <li>18/18 live checks, 262/262 unit tests</li>
       </ul>
 
       <figure class="walkthrough" id="walkthrough" hidden>
@@ -548,9 +549,9 @@ Details: The background is a uniform dark blue with no visible objects or patter
     <h2 id="proof-h">What was actually verified</h2>
     <p class="lede">Every number here was measured on the artifact you download, not on a development tree.</p>
     <ul class="proof-grid">
-      <li><b>Updated</b><span>2026-11-29 — 0.1.9 raises the per-file cap to 512 MB (client, host and profile config, all pinned by a guard), so a 180 MB video drops and reads instead of being refused</span></li>
+      <li><b>Updated</b><span>2026-11-30 — 0.2.0 reads ANY file by content: office documents (xlsx/odt/docx/pptx), code, and every text format join the drop target — office files are detected by what is inside them, never by a list, so the next format works the day it appears</span></li>
       <li><b>18/18</b><span>live checks against a running harness, on both a vision route and a text-only route</span></li>
-      <li><b>251/251</b><span>unit tests in the shipped suite</span></li>
+      <li><b>262/262</b><span>unit tests in the shipped suite</span></li>
       <li><b>81 files</b><span>in <code>MANIFEST.json</code>, each with a sha256 you can check</span></li>
       <li><b>0</b><span>home paths or credentials inside the bundle — checked by the build</span></li>
     </ul>
@@ -565,7 +566,7 @@ Details: The background is a uniform dark blue with no visible objects or patter
         <p>The plugin crate is public. Download it, verify its hash, and run the smoke test on your own harness
           before you buy anything:</p>
         <ul class="plain">
-          <li><code>sha256sum -c dsh-media-reader-0.1.9.tar.gz.sha256</code></li>
+          <li><code>sha256sum -c dsh-media-reader-0.2.0.tar.gz.sha256</code></li>
           <li><code>./install.sh --dry-run</code> — reads out every action first</li>
           <li><code>DSH_TEST_URL=… ./smoke.sh</code> — 18 checks on your machine</li>
         </ul>
@@ -1503,10 +1504,10 @@ Details: The background is a uniform dark blue with no visible objects or patter
   var form = document.getElementById('agent-form');
   if (!form) return;
 
-  var V = 'dsh-media-reader-0.1.9';
+  var V = 'dsh-media-reader-0.2.0';
   var REPO = 'https://github.com/samorachumbi/dsh-media-reader';
   var RAW = 'https://raw.githubusercontent.com/samorachumbi/dsh-media-reader/main/dist/' + V + '.tar.gz';
-  var HASH = 'c2ca1ffbc3e4a7542842c100eb431d71b0a3784d4dd835cedb5b90e826225368';
+  var HASH = '664a5e91d63a1228c6f149793eb7f28125732ef5f0a093330488f66a7dff04e1';
 
   function val(name) {
     var el = form.querySelector('[name="' + name + '"]');

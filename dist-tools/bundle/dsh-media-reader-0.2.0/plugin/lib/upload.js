@@ -21,21 +21,31 @@ import { describeVideoUpload } from './video.js'
  * @returns {Promise<{kind: string, text: string, artifacts?: object}>}
  */
 export async function ingestUpload(ctx, config, input) {
-  // Documents first: they have no ffprobe kind, so probing them as media would fail with "unknown" and read
-  // like a corrupt file. A PDF or a CSV is not a broken image.
+  // Known document extensions skip the media probe entirely: they have no ffprobe kind, and probing a PDF as media
+  // would fail with "unknown" and read like a corrupt file. A PDF or a CSV is not a broken image.
   if (isSupportedDocumentPath(input.name)) {
     const result = await readDocument(ctx, { path: input.path, signal: input.signal })
     return { kind: 'document', text: documentEnvelope(input.name, result) }
   }
   const exec = { signal: input.signal }
-  const resolved = await resolveMediaTarget(ctx, exec, input.path, { artifactsDir: config.artifactsDir })
-  const probe = await probeTarget(ctx, resolved.target, {
-    signal: input.signal,
-    displayPath: input.name,
-    sizeBytes: resolved.info.size
-  })
+  let resolved
+  let probe
+  try {
+    resolved = await resolveMediaTarget(ctx, exec, input.path, { artifactsDir: config.artifactsDir })
+    probe = await probeTarget(ctx, resolved.target, {
+      signal: input.signal,
+      displayPath: input.name,
+      sizeBytes: resolved.info.size
+    })
+  } catch (error) {
+    // Not classifiable as media (or the probe itself failed): the universal reader decides what this file is.
+    // An abort is the caller's decision and must not be reinterpreted as "try the reader".
+    if (error !== undefined && error !== null && error.name === 'AbortError') throw error
+    if (input.signal !== undefined && input.signal.aborted) throw error
+    probe = undefined
+  }
 
-  if (probe.kind === 'image') {
+  if (probe?.kind === 'image') {
     const image = await readImageAttachment(ctx, resolved, input.signal)
     const description = await describeAdmittedImage(ctx, config, image, exec, input.question)
     return {
@@ -44,7 +54,7 @@ export async function ingestUpload(ctx, config, input) {
     }
   }
 
-  if (probe.kind === 'audio') {
+  if (probe?.kind === 'audio') {
     if (probe.audioTracks === 0) {
       throw new MediaError('NO_AUDIO_TRACK', `"${input.name}" has no audio track`)
     }
@@ -61,16 +71,30 @@ export async function ingestUpload(ctx, config, input) {
     }
   }
 
-  if (probe.kind !== 'video' || probe.image === undefined) {
-    throw new MediaError('UNSUPPORTED_MEDIA', `"${input.name}" is not a readable image, audio or video file`)
+  if (probe?.kind === 'video' && probe.image !== undefined) {
+    return {
+      kind: 'video',
+      ...(await describeVideoUpload(ctx, config, resolved, probe, {
+        question: input.question,
+        signal: input.signal,
+        displayPath: input.name
+      }))
+    }
   }
 
-  return {
-    kind: 'video',
-    ...(await describeVideoUpload(ctx, config, resolved, probe, {
-      question: input.question,
-      signal: input.signal,
-      displayPath: input.name
-    }))
+  // A file the media pipeline could not classify, or classified but cannot process, goes to the universal reader —
+  // which reads any decodable text (code files included) and refuses binary honestly. This is the path that makes
+  // an unknown extension readable without anyone ever updating a list.
+  if (probe === undefined) {
+    const result = await readDocument(ctx, { path: input.path, signal: input.signal })
+    if (result.unreadable === true) {
+      throw new MediaError(
+        'UNSUPPORTED_MEDIA',
+        `"${input.name}" is not a readable image, audio, video or text file — ${result.guidance ?? result.reason ?? 'no text was extracted'}`
+      )
+    }
+    return { kind: 'document', text: documentEnvelope(input.name, result) }
   }
+
+  throw new MediaError('UNSUPPORTED_MEDIA', `"${input.name}" is not a readable image, audio or video file`)
 }

@@ -23,8 +23,20 @@ export const DOCUMENT_EXTENSIONS = new Set([
   '.pdf',
   '.md', '.markdown', '.txt', '.text', '.log', '.rst',
   '.csv', '.tsv', '.json', '.jsonl', '.yaml', '.yml',
-  '.html', '.htm', '.xml', '.srt', '.vtt'
+  '.html', '.htm', '.xml', '.srt', '.vtt',
+  '.xlsx', '.xlsm', '.ods', '.odt', '.odp', '.docx', '.pptx'
 ])
+
+/** What the MEDIA tools own — the only paths `media_document` hands off instead of reading. */
+export const MEDIA_EXTENSIONS = new Set([
+  '.png', '.jpg', '.jpeg', '.webp', '.gif',
+  '.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg', '.opus',
+  '.mp4', '.mov', '.mkv', '.webm', '.m4v', '.avi', '.mpeg', '.mpg'
+])
+
+export function isMediaPath(filePath) {
+  return MEDIA_EXTENSIONS.has(extname(String(filePath)).toLowerCase())
+}
 
 const TEXT_EXTENSIONS = new Set([...DOCUMENT_EXTENSIONS].filter((extension) => extension !== '.pdf'))
 const MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -129,6 +141,160 @@ async function readPdf(ctx, { path, signal, runImpl }) {
   return { text: text.stdout, pages }
 }
 
+// ---- zip-based office documents ------------------------------------------------
+// Office files are ZIP containers: detected by magic bytes and dispatched by what is INSIDE (content.xml,
+// word/document.xml, xl/…, ppt/…), never by extension — so a renamed or future office format is read the same way,
+// and nothing needs a new list entry when the next format appears.
+
+const ZIP_MAGIC = Buffer.from([0x50, 0x4b, 0x03, 0x04])
+const MAX_ZIP_ENTRIES = 500
+const MAX_ZIP_ENTRY_BYTES = 20 * 1024 * 1024
+const MAX_OFFICE_CHARS = 1_000_000
+
+const isZipBuffer = (buffer) =>
+  buffer.length >= 4 &&
+  buffer[0] === ZIP_MAGIC[0] && buffer[1] === ZIP_MAGIC[1] &&
+  buffer[2] === ZIP_MAGIC[2] && buffer[3] === ZIP_MAGIC[3]
+
+/** XML to text: tags out, and the entities that actually occur in office files — including numeric ones — resolved. */
+function xmlToText(xml) {
+  return String(xml ?? '')
+    .replace(/<[^>]+>/gu, ' ')
+    .replace(/&amp;/giu, '&')
+    .replace(/&lt;/giu, '<')
+    .replace(/&gt;/giu, '>')
+    .replace(/&quot;/giu, '"')
+    .replace(/&apos;/giu, "'")
+    .replace(/&#(\d+);/gu, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/giu, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/[ \t]+/gu, ' ')
+    .replace(/\n{3,}/gu, '\n\n')
+    .trim()
+}
+
+async function runZip(ctx, flags, operands, { path, signal, runImpl, timeoutMs, maxOutputBytes }) {
+  const run = runImpl ?? ((args, options) => runProcess(ctx, args, options))
+  // unzip takes the ARCHIVE before the file selector: `unzip -p archive entry`. Putting the path last made unzip
+  // treat the entry name as the archive and exit 9 "specified zipfiles were not found" — silent because the
+  // message goes to stdout, which is exactly how this error escaped the first run of the fixture tests.
+  const result = await run(['unzip', ...flags, path, ...operands], { timeoutMs, signal, maxOutputBytes })
+  if (result.timedOut) throw new MediaError('TIMEOUT', 'unzip did not finish in time')
+  if (result.exitCode === null || result.exitCode === 127 || /not found|No such file/iu.test(result.stderr)) {
+    throw new MediaError(
+      'MISSING_TOOL',
+      'unzip is not installed, so office documents (ZIP containers) cannot be read. Install it and retry.'
+    )
+  }
+  if (result.exitCode !== 0) {
+    throw new MediaError(
+      'ZIP_UNREADABLE',
+      `unzip failed (exit ${result.exitCode}): ${String(result.stderr ?? result.stdout).trim().slice(0, 300)}`
+    )
+  }
+  return result.stdout
+}
+
+function sharedStringsToArray(xml) {
+  const out = []
+  for (const entry of xml.split(/<si\b/iu).slice(1)) {
+    const parts = [...entry.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/giu)].map((match) => match[1] ?? '')
+    out.push(xmlToText(parts.join('')))
+  }
+  return out
+}
+
+/** Rows and cells from one sheet XML, resolving shared-string references — plain text, not a spreadsheet model. */
+function sheetToText(sheetXml, sharedStrings) {
+  const lines = []
+  for (const row of sheetXml.split(/<row\b/iu).slice(1)) {
+    const cells = []
+    for (const match of row.matchAll(/<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/giu)) {
+      const attributes = match[1] ?? ''
+      const body = match[2] ?? ''
+      const type = /t="([^"]+)"/iu.exec(attributes)?.[1]
+      if (type === 'inlineStr') {
+        const inner = [...body.matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/giu)].map((m) => m[1] ?? '').join('')
+        const text = xmlToText(inner)
+        if (text.length > 0) cells.push(text)
+        continue
+      }
+      const value = (/<v>([\s\S]*?)<\/v>/iu.exec(body) ?? [])[1]
+      if (value === undefined) continue
+      if (type === 's') {
+        const shared = sharedStrings[Number(value)]
+        if (typeof shared === 'string' && shared.length > 0) cells.push(shared)
+      } else {
+        cells.push(value)
+      }
+    }
+    if (cells.length > 0) lines.push(cells.join('\t'))
+  }
+  return lines.join('\n')
+}
+
+async function readZipOffice(ctx, { path, sizeBytes, signal, runImpl }) {
+  const listing = await runZip(ctx, ['-Z1'], [], { path, signal, runImpl, timeoutMs: 60_000, maxOutputBytes: 256 * 1024 })
+  const entries = listing.split('\n').map((line) => line.trim()).filter((line) => line.length > 0)
+  if (entries.length === 0) throw new MediaError('ZIP_UNREADABLE', 'the archive lists no entries')
+  if (entries.length > MAX_ZIP_ENTRIES) {
+    throw new MediaError('ZIP_TOO_MANY_ENTRIES', `the archive has ${entries.length} entries; the limit is ${MAX_ZIP_ENTRIES} — extract it first and read the file you want`)
+  }
+  const has = (needle) => entries.some((name) => name === needle || name.endsWith(`/${needle}`) || name.endsWith(needle))
+  const read = (entry) => runZip(ctx, ['-p'], [entry], { path, signal, runImpl, timeoutMs: 60_000, maxOutputBytes: MAX_ZIP_ENTRY_BYTES })
+  const asText = (format, text) => ({
+    format,
+    text: text.slice(0, MAX_OFFICE_CHARS),
+    sizeBytes,
+    unreadable: false
+  })
+
+  if (has('content.xml')) {
+    const entry = entries.find((name) => name === 'content.xml' || name.endsWith('/content.xml'))
+    const xml = await read(entry)
+    const text = xmlToText(xml.replace(/<\/text:p>|<\/text:h>/giu, '\n').replace(/<text:tab[^>]*\/?>/giu, '\t'))
+    return asText('odf', text)
+  }
+  if (has('word/document.xml')) {
+    const entry = entries.find((name) => name === 'word/document.xml' || name.endsWith('/word/document.xml'))
+    const xml = await read(entry)
+    const text = xmlToText(xml.replace(/<\/w:p>/giu, '\n').replace(/<w:tab[^>]*\/?>/giu, '\t'))
+    return asText('docx', text)
+  }
+  if (has('xl/workbook.xml')) {
+    let shared = []
+    const sharedEntry = entries.find((name) => name === 'xl/sharedStrings.xml' || name.endsWith('/xl/sharedStrings.xml'))
+    if (sharedEntry !== undefined) shared = sharedStringsToArray(await read(sharedEntry))
+    const sheets = entries
+      .filter((name) => /xl\/worksheets\/sheet\d+\.xml$/iu.test(name))
+      .sort((a, b) => (Number((/\d+/u.exec(a) ?? [])[0] ?? 0)) - (Number((/\d+/u.exec(b) ?? [])[0] ?? 0)))
+    const texts = []
+    for (const sheet of sheets) texts.push(sheetToText(await read(sheet), shared))
+    return asText('xlsx', texts.join('\n\n'))
+  }
+  if (entries.some((name) => name.startsWith('ppt/slides/'))) {
+    const slides = entries
+      .filter((name) => /^ppt\/slides\/slide\d+\.xml$/iu.test(name))
+      .sort((a, b) => (Number((/\d+/u.exec(a) ?? [])[0] ?? 0)) - (Number((/\d+/u.exec(b) ?? [])[0] ?? 0)))
+    const texts = []
+    for (const slide of slides) {
+      const xml = await read(slide)
+      const parts = [...xml.matchAll(/<a:t\b[^>]*>([\s\S]*?)<\/a:t>/giu)].map((match) => match[1] ?? '')
+      texts.push(xmlToText(parts.join(' ').replace(/<\/a:p>/giu, '\n')))
+    }
+    return asText('pptx', texts.join('\n\n'))
+  }
+  return {
+    format: 'zip',
+    text: '',
+    unreadable: true,
+    reason: 'unsupported-zip',
+    sizeBytes,
+    guidance:
+      'This is a ZIP archive, but no office-document structure was found inside it (content.xml, word/document.xml, ' +
+      'xl/ or ppt/). Extract it first, or name a file inside the archive.'
+  }
+}
+
 /**
  * Read one document. Returns the extracted text plus what is known about it, or throws a MediaError naming
  * exactly why it could not be read.
@@ -167,6 +333,11 @@ export async function readDocument(ctx, { path, signal, maxChars = MAX_TEXT_CHAR
   }
 
   const buffer = await readFile(path)
+  // Office documents are ZIP containers; the detection is by magic bytes, and the dispatch is by what is inside —
+  // a renamed .odt, or a format that does not exist yet, is read the same way and never needs a list entry.
+  if (isZipBuffer(buffer)) {
+    return readZipOffice(ctx, { path, sizeBytes: info.size, signal, runImpl })
+  }
   const { text: raw, encoding } = decode(buffer)
   const normalised = raw.replace(/\r\n/gu, '\n').replace(/\r/gu, '\n')
   const isMarkup = format === 'html' || format === 'xml'

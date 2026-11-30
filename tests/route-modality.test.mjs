@@ -39,8 +39,11 @@ test('the client claims unless the route is CONFIRMED capable', () => {
   // The rule is one line and it is load-bearing; a mutation that flips it must fail this test.
   assert.match(client, /function shouldClaim\(canSee\) \{\s*return canSee !== true;?\s*\}/u,
     'shouldClaim must treat null and false alike: only a confirmed true may let the harness attach the file')
-  assert.match(client, /list\.some\(isDocumentFile\) \|\| shouldClaim\(canSeeRef\.current\)/u,
-    'the drop handler must consult the route before letting a media drop through')
+  assert.match(
+    client,
+    /if \(claimsDrop\(list\)\) \{[\s\S]*?event\.stopPropagation\(\)/u,
+    'the drop handler must consult the universal claim rule — which itself consults the route — before deciding'
+  )
 })
 
 test('the client asks the host once per model and treats a failed ask as unknown', () => {
