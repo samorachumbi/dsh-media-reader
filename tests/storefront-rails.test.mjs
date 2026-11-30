@@ -77,7 +77,10 @@ test('a rail renders only when it carries a recorded verification date', async (
   assert.ok(paystack, 'the Paystack rail must be declared')
   // The date is the day the first live KSh 10,000 cleared (reference dsh_b4f7d503…, Paystack txn
   // 6796301894, licence issued 1.9 s later). A rail may not claim a date earlier than that.
-  assert.equal(paystack.verified, '2026-11-24', 'the Paystack rail verifies against the first real payment, not a guess')
+  // 2026-11-30, not the approval date: the first REAL payment settled that day — Paystack Merchant Settlement
+  // pstk-12622373-xum, KES 9,850.00 to till …0775 (KSh 10,000 minus the 1.5% M-Pesa fee). The field means
+  // "a live payment proved this rail", so the approval day is not the verification day.
+  assert.equal(paystack.verified, '2026-11-30', 'the Paystack rail verifies against the first real payment, not a guess')
   assert.match(paystack.url, /^https:\/\/dsh-licence\.itikia\.workers\.dev\/paystack\/init$/u,
     'the Kenya rail starts its checkout at our own Worker, which is what makes fulfilment automatic')
 
