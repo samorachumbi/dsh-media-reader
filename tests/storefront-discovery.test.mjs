@@ -13,6 +13,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
+
+// The repository URL is derived from the manifest, never a literal: the author handle in code is the
+// personal-default regression the exit gate's --owner mode exists to catch.
+const REPO_URL = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).repository.url.replace('git+', '').replace('.git', '')
+
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
 const repo = new URL('..', import.meta.url)
@@ -63,7 +69,7 @@ test('llms.txt routes agents through the live commercial pages and carries no fi
     'https://store.itikia.co.ke/pricing',
     'https://store.itikia.co.ke/refund',
     'https://store.itikia.co.ke/terms',
-    'https://github.com/samorachumbi/dsh-media-reader/blob/main/LICENSE',
+    `${REPO_URL}/blob/main/LICENSE`,
   ]) {
     assert.ok(llms.includes(url), `llms.txt must link ${url}`)
   }

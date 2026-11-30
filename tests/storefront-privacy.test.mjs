@@ -18,6 +18,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 
+// Derived from the manifest, never a literal: the author handle in code is the personal-default regression
+// the exit gate's --owner mode exists to catch.
+const REPO_URL = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).repository.url.replace('git+', '').replace('.git', '')
+
 const repo = new URL('..', import.meta.url)
 const read = (path) => readFile(new URL(path, repo), 'utf8')
 const { findForbiddenLoads, loadedThirdPartyHosts } = await import(
@@ -42,7 +46,7 @@ test('the detector does not flag outbound links — a link is not a loaded resou
   // A guard that cries wolf on <a href="https://github.com"> gets deleted within a week, so prove it
   // is quiet on the one thing these pages legitimately point at.
   const html = `
-    <a href="https://github.com/samorachumbi/dsh-media-reader">GitHub</a>
+    <a href="${REPO_URL}">GitHub</a>
     <a href="https://www.paddle.com/legal/terms">Paddle terms</a>
     <script type="application/json" id="pay-config">{}</script>
     <script>console.log('inline, same origin, not a beacon')</script>
