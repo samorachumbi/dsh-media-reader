@@ -19,9 +19,9 @@
   "send_email": [{ "name": "EMAIL", "remote": true }],
 
   "vars": {
-    "ARTIFACT_VERSION": "0.1.2",
-    "ARTIFACT_SHA256": "6bf9255ba1e37cecebac9d497a42ac05e6178f60b3dedd9aa848db10e5853342",
-    "ARTIFACT_URL": "https://raw.githubusercontent.com/samorachumbi/dsh-media-reader/main/dist/dsh-media-reader-0.1.2.tar.gz",
+    "ARTIFACT_VERSION": "0.2.0",
+    "ARTIFACT_SHA256": "392ec8fef4585ed89a89c47d2a2d81bcc4a48858be7d95bdbd5c0cd95e1a69f1",
+    "ARTIFACT_URL": "https://raw.githubusercontent.com/samorachumbi/dsh-media-reader/main/dist/dsh-media-reader-0.2.0.tar.gz",
     "STORE_URL": "https://store.itikia.co.ke",
     "FROM_EMAIL": "licence@itikia.co.ke",
     // Where the storefront contact form delivers. Must be an address that RECEIVES — checked by
