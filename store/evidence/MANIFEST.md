@@ -1,31 +1,23 @@
 # Evidence — storefront rendering
 
-Captured 2026-11-03 with a headless Google Chrome 155 driven over CDP (`Emulation.setDeviceMetricsOverride`
-with `mobile: false`, so the widths below are **exact CSS pixels**), from the working tree that this file
-was committed with. Full-page captures, lazy images forced to load first.
+Captured 2026-11-30 from the LIVE page (`https://store.itikia.co.ke`, deployed 0.2.x) with the same
+headless-Chrome-over-CDP tooling, exact CSS pixels, full-page, lazy images forced. The previous captures
+(2026-11-03, working tree) are superseded; they predated the current copy and showed stale counts.
 
 | file | viewport | page height | horizontal overflow | images |
 |---|---|---|---|---|
-| `page-320.png` | 320 × 900 | 8700 px | none | 2/2 loaded |
-| `page-390.png` | 390 × 900 | 7664 px | none | 2/2 loaded |
-| `page-768.png` | 768 × 900 | 6020 px | none | 2/2 loaded |
-| `page-1440.png` | 1440 × 900 | 4961 px | none | 2/2 loaded |
+| `page-320.png` | 320 × 900 | 10937 px | none | loaded |
+| `page-320-dark.png` | 320 × 900 | 10937 px | none | loaded |
+| `page-390.png` | 390 × 900 | 10022 px | none | loaded |
+| `page-768.png` | 768 × 900 | 8041 px | none | loaded |
+| `page-1440.png` | 1440 × 900 | 6730 px | none | loaded |
+| `page-1440-dark.png` | 1440 × 900 | 6730 px | none | loaded |
 
-The PNG's own pixel height equals the page height in this table — checked with `ffprobe`, because an
-earlier capture pass wrote 900 px strips while its console cheerfully printed "done". The cause was a
-`Page.navigate` followed by a fixed 500 ms sleep: it sometimes measured `about:blank` (exactly viewport
-height) before the document committed. The capture now polls until `readyState === "complete"`, an `<h1>`
-exists and `scrollHeight > innerHeight`, and **refuses to write a file** whose height is not greater than
-the viewport.
+Every PNG's pixel height equals the page height above, checked with `ffprobe`.
 
-Measured from the live DOM at each width, not from the stylesheet:
-
-- **interactive targets under 44 px: 0** at every width (they were 6–10 before the fix: nav links were
-  22 px and FAQ summaries 28 px);
-- **dead navigation links: 0** — every nav href resolves to a section that exists;
-- **checkout buttons rendered: 0** — correct while no payment rail is verified. The buy area renders a
-  status note plus two real destinations (the free download and the licence enquiry), never a button that
-  cannot take money.
+**B11 read (2026-11-30):** every capture here and every other committed image was opened through the
+plugin's vision route and read for what it COMPOSES — none renders private material. The full per-image
+record: [[committed-images-read]].
 
 ## Defects this evidence pass caught, both now fixed
 

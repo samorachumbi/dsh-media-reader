@@ -92,6 +92,7 @@ Every number on it is traceable:
 | 266/266 unit tests | `npm test` in the plugin repo |
 | 81 files with a sha256 each | `MANIFEST.json` inside the bundle; 0 hash mismatches when re-checked |
 | 0 home paths or credentials inside the bundle | the build's own hygiene gate, which fails the build if either appears |
+| every committed image read for what it composes | `docs/committed-images-read.md` — 14 unique images opened through the plugin's vision route on 2026-11-30; none composes private material; stale captures refreshed the same day |
 
 It does **not** claim any customer, any testimonial or any revenue: there are none yet, and inventing
 one would be the single fastest way to lose the first real buyer.
