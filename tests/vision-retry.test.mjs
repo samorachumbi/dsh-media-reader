@@ -170,3 +170,41 @@ test('over-limit guidance names the limit instead of advising a re-drop that fai
     'the generic re-drop advice may only appear as the alternative branch, never for the over-limit case'
   )
 })
+
+const reasoningTurn = (text) => async function* () {
+  yield { type: 'reasoning-delta', index: 0, text }
+  yield { type: 'finish', reason: { kind: 'normal' } }
+}
+
+test('a budget consumed by reasoning escalates the next attempt instead of failing', async () => {
+  const first = async function* () {
+    yield { type: 'reasoning-delta', index: 0, text: 'analysing the image in detail' }
+    yield { type: 'finish', reason: { kind: 'max-tokens' } }
+  }
+  const llm = scripted([first, textTurn('A red square with a thin black border.')])
+  const result = await describeImageAttachment(ctxWith(llm), attachment, route)
+  assert.equal(result.attempts, 2)
+  assert.equal(llm.calls[0].maxTokens, 2000, 'the first attempt uses the configured budget')
+  assert.equal(llm.calls[1].maxTokens, 4000, 'a max-tokens finish must double the next budget, not rerun the same one')
+  assert.match(result.text, /red square/u)
+})
+
+test('a route that answers in reasoning-only mode is used, clearly labelled', async () => {
+  const long = 'The image shows a red square with a thin black border. ' + 'detail '.repeat(30)
+  const llm = scripted([reasoningTurn(long)])
+  const result = await describeImageAttachment(ctxWith(llm), attachment, route)
+  assert.match(result.text, /red square/u)
+  assert.equal(result.derivedFrom, 'reasoning-block', 'the output must be labelled, never passed off as a regular answer')
+})
+
+test('short reasoning noise is not an answer', async () => {
+  const llm = scripted([reasoningTurn('hmm')])
+  await assert.rejects(
+    () => describeImageAttachment(ctxWith(llm), attachment, route, { timeoutMs: 5000 }),
+    (error) => {
+      assert.equal(error.code, 'VISION_EMPTY')
+      assert.match(error.message, /finish normal/u, 'the error must say the finish kind, so a systematic empty is not mistaken for the intermittent one')
+      return true
+    }
+  )
+})

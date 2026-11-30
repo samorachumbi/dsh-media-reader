@@ -145,7 +145,7 @@ export function descriptionWithProvenance(displayPath, image, description) {
 <source>${description.provider}/${description.model}</source>
 <latencyMs>${description.latencyMs}</latencyMs>
 <image>${image.mediaType} ${image.width}x${image.height} px, ${image.bytes} bytes</image>
-<content>
+${description.derivedFrom === 'reasoning-block' ? '<derivedFrom>reasoning-block</derivedFrom>' : ''}<content>
 ${description.text}
 </content>`
 }

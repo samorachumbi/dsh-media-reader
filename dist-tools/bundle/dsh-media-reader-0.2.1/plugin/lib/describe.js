@@ -21,6 +21,10 @@ const BASE_PROMPT = [
 /** An empty answer is the one failure this route has been observed to produce intermittently. */
 const DEFAULT_ATTEMPTS = 3
 const RETRY_DELAY_MS = 250
+/** Reasoning consumes the same budget as the answer; give a max-tokens finish room instead of failing. */
+const MAX_ESCALATED_TOKENS = 16_000
+/** Below this, a reasoning block is noise, not an answer wearing a different label. */
+const MIN_REASONING_CHARS = 80
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
 
@@ -54,6 +58,8 @@ export async function describeImageAttachment(ctx, image, route, options = {}) {
 
   const started = Date.now()
   const emptyRuns = []
+  let budget = maxTokens
+  let lastReasoning = null
 
   // ONE EMPTY ANSWER IS NOT A VERDICT. Measured 2026-11-29: the same bytes posted twice returned HTTP 200 and then
   // HTTP 422 VISION_EMPTY, so this route drops the answer intermittently — it is not a property of the file and it is
@@ -68,7 +74,7 @@ export async function describeImageAttachment(ctx, image, route, options = {}) {
       provider: route.provider,
       model: route.model,
       messages: [message],
-      maxTokens,
+      maxTokens: budget,
       ...(typeof options.sessionId === 'string' ? { sessionId: options.sessionId } : {}),
       signal
     })
@@ -110,11 +116,36 @@ export async function describeImageAttachment(ctx, image, route, options = {}) {
         attempts: attempt
       }
     }
-    // Record what the attempt DID return, so the final error can say it — "no text" alone hides whether the route
-    // spent its budget reasoning or returned nothing at all.
+    // Record what the attempt DID return — block kinds AND the finish reason — so the final error can say it.
+    // "No text" alone hides whether the route spent its budget reasoning (max-tokens) or answered in
+    // reasoning-only mode (normal finish, reasoning block only), and those two need different fixes.
+    const reasoning = blocks
+      .filter((block) => block.type === 'reasoning')
+      .map((block) => block.text)
+      .join('\n')
+      .trim()
+    if (reasoning.length > 0) lastReasoning = reasoning
     const kinds = [...new Set(blocks.map((block) => block.type))]
-    emptyRuns.push(blocks.length === 0 ? 'no blocks' : `${blocks.length} block(s): ${kinds.join(', ')}`)
+    emptyRuns.push(
+      `${blocks.length} block(s): ${kinds.join(', ') || 'none'}; finish ${finish?.kind ?? 'unknown'}`
+    )
+    // A budget consumed by reasoning is not a refusal: escalate so the next attempt has room for the answer.
+    if (finish?.kind === 'max-tokens') budget = Math.min(budget * 2, MAX_ESCALATED_TOKENS)
     if (attempt < attempts) await sleep(RETRY_DELAY_MS)
+  }
+
+  // Reasoning-only mode: the route completed NORMALLY but put everything in the reasoning block. Using that text is
+  // not inventing a description — it is relabelling output the model actually produced — and it is labelled so
+  // nobody mistakes it for a regular answer. Below the minimum length it is noise, not an answer.
+  if (lastReasoning !== null && lastReasoning.length >= MIN_REASONING_CHARS) {
+    return {
+      text: lastReasoning,
+      provider: route.provider,
+      model: route.model,
+      latencyMs: Date.now() - started,
+      attempts,
+      derivedFrom: 'reasoning-block'
+    }
   }
 
   throw new MediaError(

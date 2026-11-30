@@ -355,6 +355,20 @@ const MUTATIONS = [
     expect: /routes an unclassified file to the universal reader/,
   },
   {
+    name: 'reasoning-fallback-removed',
+    what: 'a reasoning-only route throws instead of returning the labelled answer, so every read fails again on the current provider behaviour',
+    file: 'lib/describe.js',
+    replace: ['  if (lastReasoning !== null && lastReasoning.length >= MIN_REASONING_CHARS) {', '  if (false && lastReasoning !== null && lastReasoning.length >= MIN_REASONING_CHARS) {'],
+    expect: /the output must be labelled/,
+  },
+  {
+    name: 'budget-escalation-removed',
+    what: 'a max-tokens finish reruns at the same budget, so a reasoning model can never finish its answer',
+    file: 'lib/describe.js',
+    replace: ['    if (finish?.kind === \'max-tokens\') budget = Math.min(budget * 2, MAX_ESCALATED_TOKENS)', ''],
+    expect: /must double the next budget/,
+  },
+  {
     name: 'vision-single-attempt',
     what: 'one empty answer from the vision route is treated as a verdict, so a readable image is thrown away on a transient empty response',
     file: 'lib/describe.js',
