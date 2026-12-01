@@ -85,3 +85,19 @@ test('a ctx with no slots anywhere warns — never a silent return', async () =>
   assert.ok(warnings.length > 0, 'a missing slots service must warn loudly')
   assert.match(warnings[0], /slots service unavailable/u, 'the warning must name the missing service')
 })
+
+test('when both ctx.get and ctx.slots exist, the legacy get path wins — 0.1.1 exposes a decoy ctx.slots', async () => {
+  const exports = await loadClient()
+  const legacy = []
+  const decoy = []
+  const real = { inject: (slot, fn) => { legacy.push(slot); fn() }, register: (m) => { legacy.push(m); return () => {} } }
+  const decoySlots = { inject: (slot, fn) => { decoy.push(slot); fn() }, register: (m) => { decoy.push(m); return () => {} } }
+  const ctx = {
+    effect: (fn) => { fn(); return () => {} },
+    get: (name) => (name === 'slots' ? real : undefined),
+    slots: decoySlots
+  }
+  exports.apply(ctx)
+  assert.ok(legacy.includes('conversation.input.left'), 'the mount must go through ctx.get on a host that provides it')
+  assert.equal(decoy.length, 0, 'ctx.slots on 0.1.1 is a different object from the real service — mounting the decoy renders no chip')
+})
