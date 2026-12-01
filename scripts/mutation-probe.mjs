@@ -183,7 +183,8 @@ const MUTATIONS = [
     // going dark (its `verified` date removed) while the Offer stays published.
     what: 'the Kenya rail loses its verification while a KES Offer stays published',
     file: 'store/index.html',
-    replace: ['"verified": "2026-11-24" }', '"verified": "" }'],
+    // The date moved to the first real settlement (2026-11-30); a stale anchor reports PROBE ERROR, not a pass.
+    replace: ['"verified": "2026-11-30" }', '"verified": "" }'],
     expect: /publishes a KES Offer but no live rail charges shillings/,
   },
   {
