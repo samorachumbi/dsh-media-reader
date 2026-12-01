@@ -327,6 +327,13 @@ const MUTATIONS = [
   // run tests/text-only-route.test.mjs — it fails naming the missing quote. Recorded in the commit and the
   // journal; do not add a fake mutation to this list for it.
   {
+    name: 'client-entry-inject-deleted',
+    what: 'the client entry stops declaring the slots service, so on 0.2.x the chip never mounts and nothing says why',
+    file: 'lib/client.js',
+    replace: ["exports.inject = ['slots']", ''],
+    expect: /exports\.inject must exist|must declare slots/,
+  },
+  {
     name: 'universal-claim-reverted',
     what: 'the universal claim reverts to letting every drop reach the composer, so an xlsx/odt/java drop gets "file type is not supported" again',
     file: 'lib/client.js',
