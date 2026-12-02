@@ -1,5 +1,12 @@
 # Free vision plugins vs dsh-media-reader — a measured comparison (2026-12-01)
 
+> **17-second demo of the plugin itself:** [`docs/media/explainer-9x16.mp4`](media/explainer-9x16.mp4) —
+> a drop on a text-only model lands the reading in the draft; the same drop on a vision model keeps a thumbnail;
+> a video drop returns a timestamped transcript. Captured from the running app, not illustrated.
+>
+> **Need a plugin built for your own workflow?** <https://store.itikia.co.ke/plugin-services.html> ·
+> samora@itikia.co.ke
+
 This is a hands-on comparison, not a opinions piece. Two free DSH plugins were vetted, installed from
 their published artifacts, and run against the same four fixtures as `dsh-media-reader`. Every claim
 below has a version, a command or a log behind it. Where a free plugin wins, it is written down.
@@ -101,3 +108,6 @@ DSH_HOME=/tmp/dsh-022-home dsh web --port 3097                    # copy-restore
 
 Commercial licence: **<https://store.itikia.co.ke>** — $79 / KSh 10,000 per team, one time, 12 months
 of updates. If you only need to read images, use the free plugins above; they are good.
+
+Need a plugin built for your own workflow? **<https://store.itikia.co.ke/plugin-services.html>** ·
+samora@itikia.co.ke
