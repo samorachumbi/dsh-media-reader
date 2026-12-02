@@ -183,7 +183,8 @@ const MUTATIONS = [
     // going dark (its `verified` date removed) while the Offer stays published.
     what: 'the Kenya rail loses its verification while a KES Offer stays published',
     file: 'store/index.html',
-    replace: ['"verified": "2026-11-24" }', '"verified": "" }'],
+    // The date moved to the first real settlement (2026-11-30); a stale anchor reports PROBE ERROR, not a pass.
+    replace: ['"verified": "2026-11-30" }', '"verified": "" }'],
     expect: /publishes a KES Offer but no live rail charges shillings/,
   },
   {
@@ -326,6 +327,13 @@ const MUTATIONS = [
   // proved by hand instead: extract 0.1.4, delete the placeholder sentence from the shipped SKILL.md, re-tar,
   // run tests/text-only-route.test.mjs — it fails naming the missing quote. Recorded in the commit and the
   // journal; do not add a fake mutation to this list for it.
+  {
+    name: 'client-entry-inject-deleted',
+    what: 'the client entry stops declaring the slots service, so on 0.2.x the chip never mounts and nothing says why',
+    file: 'lib/client.js',
+    replace: ["exports.inject = ['slots']", ''],
+    expect: /exports\.inject must exist|must declare slots/,
+  },
   {
     name: 'universal-claim-reverted',
     what: 'the universal claim reverts to letting every drop reach the composer, so an xlsx/odt/java drop gets "file type is not supported" again',
