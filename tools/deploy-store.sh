@@ -24,7 +24,7 @@ DRY_RUN=0
 # ours replaces it is to publish one. While it was missing from this list the gap was silent: the file existed in
 # git, every test passed, and the deploy shipped 13 files without it — so the live robots.txt would still have been
 # Cloudflare's, and L4 would have blamed the edge.
-WHITELIST=(index.html pricing.html terms.html privacy.html refund.html 404.html llms.txt robots.txt assets)
+WHITELIST=(index.html pricing.html terms.html privacy.html refund.html plugin-services.html 404.html llms.txt robots.txt assets)
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
