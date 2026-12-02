@@ -46,6 +46,7 @@ test('the entry declares inject: [slots] — the declaration is what the 0.2.x r
   const exports = await loadClient()
   assert.ok(Array.isArray(exports.inject), 'exports.inject must exist')
   assert.ok(exports.inject.includes('slots'), 'exports.inject must declare slots, or 0.2.x never wires the service and the chip never mounts')
+  assert.ok(exports.inject.includes('modelDirectories'), 'exports.inject must declare modelDirectories, or the client cannot see the selected model and claims every drop')
   assert.equal(typeof exports.apply, 'function', 'exports.apply must remain the entry point')
 })
 
@@ -100,4 +101,29 @@ test('when both ctx.get and ctx.slots exist, the legacy get path wins — 0.1.1 
   exports.apply(ctx)
   assert.ok(legacy.includes('conversation.input.left'), 'the mount must go through ctx.get on a host that provides it')
   assert.equal(decoy.length, 0, 'ctx.slots on 0.1.1 is a different object from the real service — mounting the decoy renders no chip')
+})
+
+test('the route is read from the model directory, synchronously, at drop time', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const client = await readFile(new URL('../lib/client.js', import.meta.url), 'utf8')
+  assert.match(
+    client,
+    /directories\.directoryFor\(props\.sessionId\)[\s\S]*?store\.getSnapshot\(\)/u,
+    'the selected model must be read from the modelDirectories service — the session object carries no provider/model (measured 2026-12-02)'
+  )
+  assert.match(
+    client,
+    /const canSee = route === null \? undefined : canSeeByKey\.current\[keyOf\(route\)\]/u,
+    'the drop decision must look up the modality of the CURRENT route, cached per provider/model'
+  )
+  assert.match(
+    client,
+    /setInterval\(tick, 1000\)/u,
+    'the cache must be kept warm across mid-session model switches, or the first drop after a switch claims'
+  )
+  assert.doesNotMatch(
+    client,
+    /if \(typeof provider !== 'string' \|\| typeof model !== 'string'\) return/u,
+    'the old silent early-return on a missing header must be gone: it is what made every drop claim'
+  )
 })

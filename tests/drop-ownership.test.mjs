@@ -33,7 +33,7 @@ function between(source, from, to) {
 }
 
 const onDrop = between(client, 'const onDrop = (event) =>', 'const filesFromClipboard')
-const claimBranch = onDrop.slice(onDrop.indexOf('if (claimsDrop(canSeeRef.current, list)) {'))
+const claimBranch = onDrop.slice(onDrop.indexOf('if (claimsDrop(canSee, list)) {'))
 
 test('a claimed drop tells the harness the drag ended', () => {
   assert.match(
@@ -59,7 +59,7 @@ test('the reset follows the claim it repairs, inside the same branch', () => {
 test('an unclaimed (confirmed vision) drop is left entirely to the harness', () => {
   // Nothing may stop, and nothing may fake a drag end, outside the claim branch: on a route that can see images the
   // harness raises and clears its own overlay and attaches the real file.
-  const outside = onDrop.slice(0, onDrop.indexOf('if (claimsDrop(canSeeRef.current, list)) {')) +
+  const outside = onDrop.slice(0, onDrop.indexOf('if (claimsDrop(canSee, list)) {')) +
     onDrop.slice(onDrop.indexOf('const filesFromClipboard'))
   assert.doesNotMatch(outside, /stopPropagation/u, 'the drop must only be stopped inside the claim branch')
   assert.doesNotMatch(outside, /dragend/u, 'only a claimed drop may retire the drag; otherwise the harness owns it')
@@ -67,6 +67,13 @@ test('an unclaimed (confirmed vision) drop is left entirely to the harness', () 
     client,
     /function claimsDrop\(canSee, list\) \{[\s\S]*?canSee === true &&[\s\S]*?list\.every\(\(file\) => ATTACHABLE_IMAGE\.test\(String\(file\.name \?\? ''\)\)\)/u,
     'the claim decision must be universal: every drop is claimed unless the route is confirmed vision AND every file is one of the four attachable image types'
+  )
+  // The route must come from the model directory (the composer selection), not from a stale mount-time snapshot —
+  // and the decision itself is taken against the CURRENT route's cached answer.
+  assert.match(
+    client,
+    /const route = routeRef\.current[\s\S]*?const canSee = route === null \? undefined : canSeeByKey\.current\[keyOf\(route\)\]/u,
+    'the drop must decide against the route selected when it happens, not one captured at mount'
   )
 })
 

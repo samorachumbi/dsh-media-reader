@@ -1,6 +1,6 @@
 {
   "name": "dsh-media-reader",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "Read local images, audio, video and any document — office formats and code included — from DeepSeek Harness, including on text-only routes; includes a composer drag-and-drop target.",
   "keywords": [

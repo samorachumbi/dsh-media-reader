@@ -41,15 +41,19 @@ test('the client claims unless the route is CONFIRMED capable', () => {
     'shouldClaim must treat null and false alike: only a confirmed true may let the harness attach the file')
   assert.match(
     client,
-    /if \(claimsDrop\(canSeeRef\.current, list\)\) \{[\s\S]*?event\.stopPropagation\(\)/u,
+    /const canSee = route === null \? undefined : canSeeByKey\.current\[keyOf\(route\)\][\s\S]*?if \(claimsDrop\(canSee, list\)\) \{[\s\S]*?event\.stopPropagation\(\)/u,
     'the drop handler must consult the universal claim rule — which itself consults the route — before deciding'
   )
 })
 
-test('the client asks the host once per model and treats a failed ask as unknown', () => {
+test('the client asks the host once per selected model and treats a failed ask as unknown', () => {
   assert.match(client, /\/media-reader\/route\?provider=/u, 'the client must ask the host, which owns the modality data')
-  assert.match(client, /setCanSeeImages\(null\)/u, 'a model change resets to unknown — unknown claims')
-  assert.match(client, /catch\(\(\) => \{ \/\* stay unknown, which claims \*\/ \}\)/u,
+  // The cache is keyed per provider/model, so switching models cannot inherit the previous answer; an unknown key
+  // is undefined, and claimsDrop(undefined, ...) claims — the safe direction.
+  assert.match(client, /keyOf = \(route\) => \(route === null \? null : route\.provider \+ '\/' \+ route\.model\)/u,
+    'the modality cache must be keyed by provider/model, or a model switch inherits the old answer')
+  assert.match(client, /pendingKeys\.current\[key\] === true/u, 'an ask already in flight must not be duplicated on every tick')
+  assert.match(client, /catch\(\(\) => \{ \/\* stays unknown, which claims \*\/ \}\)/u,
     'a failed request must stay unknown rather than assume the route is capable')
 })
 

@@ -331,7 +331,7 @@ const MUTATIONS = [
     name: 'client-entry-inject-deleted',
     what: 'the client entry stops declaring the slots service, so on 0.2.x the chip never mounts and nothing says why',
     file: 'lib/client.js',
-    replace: ["exports.inject = ['slots']", ''],
+    replace: ["exports.inject = ['slots', 'modelDirectories']", "exports.inject = ['slots']"],
     expect: /exports\.inject must exist|must declare slots/,
   },
   {
