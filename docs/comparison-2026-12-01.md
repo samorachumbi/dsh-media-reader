@@ -71,6 +71,10 @@ Skills surface in 0.2.x is the **`/` composer menu**: media-skills registers `/v
 
 ## Where the free plugins win
 
+- **A DIY pipeline is real, too.** A DSH plugin author I interviewed built the same thing himself — a local
+  small multimodal model describing the image, then handing text to the larger model — and says it works well
+  for his workflow. Writing it costs about a day and re-derivation on every harness release; what it does not
+  cost is a licence. That is the real alternative this comparison is measured against.
 - **Price.** Free, MIT, no strings. For image-only needs they are the correct choice.
 - **Image generation.** `dsh-media-skills` generates images — keyless Flux via Pollinations, plus
   BYO providers — with a proper Images page on 0.2.1+.
