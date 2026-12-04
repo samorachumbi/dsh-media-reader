@@ -39,3 +39,6 @@ dsh-media-reader-licence-*.md
 # `git add -A` beside them would publish the acquisition plan.
 /dsh-media-reader-acquisition-plan-2026-11-17.pdf
 /dsh-media-reader-discovery-repair-plan-2026-11-18.pdf
+
+# Operator's own documents (.odt) — never part of the product surface.
+Prompts/
