@@ -1,0 +1,215 @@
+{
+  "schema": "dsh-media-reader/replication@1",
+  "generatedAt": "2026-12-05T20:01:38.086Z",
+  "mode": "replica",
+  "profile": "local",
+  "source": {
+    "path": "/home/samora/projects/Video_Image_Voice/fixtures/a-major-triad-12s.wav",
+    "bytes": 1058478,
+    "sha256": "ebcb4c67a90d90e4fec1b52bf0b9cfceab667189a99508bed3c004abe03ad84d",
+    "container": "wav",
+    "durationSeconds": 12,
+    "bitRate": 705652,
+    "video": null,
+    "audio": {
+      "codec": "pcm_s16le",
+      "sampleRate": 44100,
+      "channels": 1,
+      "bitRate": 705600
+    },
+    "evidence": "MEASURED",
+    "note": "ffprobe and sha256sum over the file itself; no model involved"
+  },
+  "music": {
+    "tempo": {
+      "value": null,
+      "evidence": "UNVERIFIED",
+      "note": "no pulse was measurable in this audio"
+    },
+    "key": {
+      "value": "A major",
+      "evidence": "MEASURED",
+      "note": "Krumhansl-Kessler correlation 0.8792, margin over the runner-up 0.2404"
+    },
+    "cadence": {
+      "value": null,
+      "evidence": "UNVERIFIED",
+      "note": "too few onsets or beats to describe a rhythm pattern"
+    },
+    "loudness": {
+      "value": {
+        "integratedLufs": -26.3,
+        "loudnessRangeLu": 0,
+        "truePeakDbfs": -18.1
+      },
+      "evidence": "MEASURED",
+      "note": "EBU R128 integrated loudness, loudness range and true peak from ffmpeg"
+    },
+    "energy": {
+      "value": {
+        "rmsDb": -25.67,
+        "peakDb": -18.07,
+        "dynamicRangeDb": 0.23
+      },
+      "evidence": "MEASURED",
+      "note": "RMS, sample peak and the 10th-to-95th percentile spread of frame loudness"
+    },
+    "timbre": {
+      "value": {
+        "harmonicPercussiveRatio": 0.522,
+        "mfccMean": [
+          -17.4844,
+          5.3826,
+          5.3812,
+          0.2804,
+          -3.7143,
+          -6.5271,
+          -6.7942,
+          -5.3324,
+          -2.8913,
+          -0.5899,
+          0.9842,
+          1.4157,
+          1.035
+        ],
+        "mfccStd": [
+          1.2014,
+          0.2641,
+          0.3214,
+          0.1629,
+          0.2046,
+          0.3426,
+          0.3449,
+          0.3033,
+          0.1925,
+          0.1107,
+          0.1073,
+          0.1227,
+          0.1035
+        ]
+      },
+      "evidence": "MEASURED",
+      "note": "13 MFCCs and a harmonic/percussive energy ratio from median filtering on a 48-band reduction — a ratio, not stems"
+    },
+    "sections": {
+      "value": [],
+      "evidence": "UNVERIFIED",
+      "note": "no character change cleared the novelty threshold"
+    },
+    "chords": {
+      "value": [
+        {
+          "startSec": 0,
+          "endSec": 8.17,
+          "chord": "A major",
+          "confidence": 0.41
+        }
+      ],
+      "evidence": "INFERRED",
+      "note": "major/minor triad templates over the measured chroma series, majority-filtered over three windows; confidence is the margin over the runner-up; 1 of 1 segments fit the measured key's diatonic set (1); the remainder are treated as passing chords or mis-detections rather than key changes"
+    },
+    "instruments": {
+      "value": null,
+      "evidence": "UNVERIFIED",
+      "note": "no stem separation and no instrument classifier ran. Naming instruments from a mix would be a guess; the assisted profile routes this to a native audio model"
+    },
+    "genreVibe": {
+      "value": null,
+      "evidence": "UNVERIFIED",
+      "note": "the local profile makes no semantic call. Run the assisted or cloud profile for a native audio/video interpretation conditioned on the measured fields"
+    },
+    "semantic": {
+      "value": null,
+      "evidence": "UNVERIFIED",
+      "note": "the local profile makes no model call; run the assisted profile for instrument, vocal and camera interpretation"
+    },
+    "stems": {
+      "value": null,
+      "evidence": "UNVERIFIED",
+      "note": "no stem separation ran for this pack"
+    },
+    "onsets": {
+      "value": {
+        "count": 1,
+        "ratePerSec": 0.083
+      },
+      "evidence": "MEASURED",
+      "note": "loudness onsets: rises in total spectral energy. A quiet hi-hat over a constant bed may not register, which is why the beat grid and rate are reported too"
+    },
+    "analysisWindow": {
+      "value": {
+        "audioSeconds": 12,
+        "fileDurationSeconds": 12,
+        "truncated": false
+      },
+      "evidence": "MEASURED",
+      "note": "the whole audio track was measured; no duration cap was applied"
+    }
+  },
+  "video": {
+    "value": null,
+    "evidence": "UNVERIFIED",
+    "note": "this file has no video stream"
+  },
+  "lyrics": {
+    "value": null,
+    "evidence": "UNVERIFIED",
+    "note": "lyrics were not requested for this pack"
+  },
+  "skipped": [
+    {
+      "stage": "local stems (Demucs)",
+      "reason": "not installed on this machine; the assisted profile uses Kie separation instead, recorded as a skipped stage when it does not run"
+    },
+    {
+      "stage": "MIDI (Basic Pitch)",
+      "reason": "not installed; the lightweight polyphonic route is planned, not built, so no note-level data is claimed"
+    },
+    {
+      "stage": "OCR (on-screen text)",
+      "reason": "tesseract is not installed on this machine"
+    },
+    {
+      "stage": "semantic pass (genre, vibe, instruments, camera, action)",
+      "reason": "profile \"local\" makes no model call; run the assisted profile to add a Kie Gemini interpretation"
+    },
+    {
+      "stage": "stems (Kie Suno separation)",
+      "reason": "profile \"local\" uploads nothing; run the assisted profile to separate stems through Kie"
+    },
+    {
+      "stage": "generation (Kie)",
+      "reason": "this is stage 1: no generation call is made. The adapter is the next build step"
+    }
+  ],
+  "unmeasured": {
+    "tempo": "only 1 onset(s) in 12.0 s; a steady signal has no measurable pulse",
+    "cadence": "too few onsets or beats to describe a rhythm pattern",
+    "sections": "too short for a 4-second section map"
+  },
+  "artifacts": {
+    "jobDir": "/home/samora/projects/Video_Image_Voice/replication/a-major-triad-12s-20261205-200133",
+    "sourceJson": "/home/samora/projects/Video_Image_Voice/replication/a-major-triad-12s-20261205-200133/source.json",
+    "audioFeaturesJson": "/home/samora/projects/Video_Image_Voice/replication/a-major-triad-12s-20261205-200133/audio-features.json",
+    "framesDir": null,
+    "lyricsDir": null,
+    "referenceAudio": "/home/samora/projects/Video_Image_Voice/replication/a-major-triad-12s-20261205-200133/reference/source-audio.flac",
+    "dspWav": "/home/samora/projects/Video_Image_Voice/replication/a-major-triad-12s-20261205-200133/reference/audio-mono-22050.wav",
+    "shotsJson": null,
+    "stemsDir": null,
+    "kieLedger": null,
+    "semanticJson": null
+  },
+  "timings": {
+    "source": 1132,
+    "audio": 2940,
+    "shots": 0,
+    "stems": 0,
+    "semantic": 0,
+    "lyrics": 0
+  },
+  "rights": {
+    "confirmedByOperator": true,
+    "note": "the operator confirmed rights to use this source for testing and for derived artifacts"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "url": "file:///home/samora/projects/Video_Image_Voice/docs/demo/evidence-pack-card.html",
+  "capturedAt": "2026-12-05T20:03:12.003Z",
+  "viewport": {
+    "width": 1080,
+    "height": 1620,
+    "deviceScaleFactor": 1,
+    "mobile": false
+  },
+  "emulation": {
+    "colorScheme": "dark",
+    "reducedMotion": "no-preference"
+  },
+  "mode": "headless=new",
+  "fullPage": false,
+  "scrollY": 0,
+  "page": {
+    "title": "dsh-media-reader — evidence pack, including what it will not claim",
+    "readyState": "complete",
+    "hasSelector": true,
+    "scrollHeight": 1620
+  },
+  "frames": [
+    {
+      "file": "evidence-pack-dark-400ms.png",
+      "bytes": 255289,
+      "sha256": "aaa6ee07b6c4658231faba8e9a194ec503d304c2e1fda715b0f389e1e1ce5971",
+      "atMs": 400,
+      "actualMs": 401
+    }
+  ],
+  "proves": [
+    "the page rendered at this viewport, in this colour scheme, at these moments",
+    "layout at a glance: what is above the fold, what has wrapped or collided visibly"
+  ],
+  "doesNotProve": [
+    "real-device rendering, another browser, or a HiDPI screen",
+    "any theme or reduced-motion mode not listed here — an unrendered mode is unverified",
+    "interaction: nothing was clicked, typed or dropped",
+    "anything below the captured height, if --full was not used",
+    "accessibility, contrast conformance, or that a control works"
+  ]
+}
