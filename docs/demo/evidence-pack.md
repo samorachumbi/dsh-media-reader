@@ -5,7 +5,7 @@ evidence output → uncertainty labels → install/licence path, with the actual
 stated. This is that artefact. Everything below is verbatim output from `dsh-media-reader` 0.2.3 on this machine,
 captured 2026-12-05.
 
-![The evidence pack, rendered](evidence-pack-card.png)
+![The evidence pack, rendered](evidence-pack-dark-400ms.png)
 
 ## The input, and why this file
 
